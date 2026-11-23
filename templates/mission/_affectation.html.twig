@@ -1,0 +1,16 @@
+<div data-questionnaire-target="affectation" data-valide="{{ analyse.valide ? '1' : '0' }}">
+    <section class="affectation-block"><span class="eyebrow">COMPRENDRE</span><div data-affectation-slot="analyse">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'analyse'} %}</div></section>
+    <section class="affectation-block"><h4>Dotation de la réserve légale</h4><div data-affectation-slot="reserve">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'reserve'} %}</div>
+    {{ form_row(form.dotation_mode) }}<div data-condition="reserve">{{ form_row(form.reserve_legale) }}</div></section>
+    <section class="affectation-block"><h4>Distribution de dividende</h4><div data-affectation-slot="distribution">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'distribution'} %}</div>
+    {{ form_row(form.date_paiement_dividendes) }}{{ form_row(form.taux_prelevement) }}{{ form_row(form.plafond_tresorerie) }}{{ form_row(form.distribution) }}<div data-condition="distribution">{{ form_row(form.dividendes) }}{{ form_row(form.prelevement_report) }}</div></section>
+    <section class="affectation-block"><h4>Affectation du reliquat de résultat</h4><div data-affectation-slot="reliquat">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'reliquat'} %}</div>
+    <div class="allocation-grid">{{ form_row(form.affectation_report) }}{{ form_row(form.affectation_reserves) }}{{ form_row(form.reserve_statutaire) }}{{ form_row(form.reserve_reglementee) }}</div></section>
+    <section class="affectation-block"><h4>Ventilation des sommes en autres réserves</h4>{{ form_row(form.mouvement_reserves) }}
+    <div data-condition="mouvements"><p class="muted">Ventilez les sommes prélevées par destination. La part versée en dividendes est incluse dans le total brut saisi plus haut.</p><div class="allocation-grid">{{ form_row(form.reserves_vers_report) }}{{ form_row(form.reserves_vers_contractuelles) }}{{ form_row(form.reserves_vers_reglementees) }}{{ form_row(form.reserves_vers_legale) }}{{ form_row(form.reserves_vers_dividendes) }}</div>
+    <details><summary>Ancienne saisie globale</summary>{{ form_row(form.prelevement_reserves) }}{{ form_row(form.destination_prelevement) }}</details></div>
+    <div data-affectation-slot="mouvements">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'mouvements'} %}</div></section>
+    <p data-questionnaire-target="affectationMessage" role="alert"></p>
+    {% set traites = ['dotation_mode','reserve_legale','distribution','dividendes','affectation_report','affectation_reserves','reserve_statutaire','reserve_reglementee','mouvement_reserves','prelevement_reserves','destination_prelevement','date_paiement_dividendes','taux_prelevement','plafond_tresorerie','reserves_vers_report','reserves_vers_contractuelles','reserves_vers_reglementees','reserves_vers_legale','reserves_vers_dividendes','prelevement_report'] %}
+    {% for nom in noms %}{% if nom not in traites %}{{ form_row(form[nom]) }}{% endif %}{% endfor %}
+</div>

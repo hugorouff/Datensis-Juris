@@ -1,0 +1,21 @@
+{% extends 'mission/base.html.twig' %}
+{% block tab %}
+<section class="card">
+    <div class="card-head"><h2>Chronologie</h2></div>
+    {% if mission.evenements is empty %}
+        <p class="empty">Aucun événement.</p>
+    {% else %}
+        <ol class="timeline">
+            {% for e in mission.evenements %}
+                <li>
+                    <span class="timeline-dot"></span>
+                    <div>
+                        <div>{{ e.message }}</div>
+                        <div class="muted small">{{ e.createdAt|date('d/m/Y à H:i') }}{{ e.auteur ? ' · ' ~ e.auteur.nom }}</div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</section>
+{% endblock %}

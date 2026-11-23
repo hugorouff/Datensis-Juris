@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>{{ document.titre }}</title>
+<style>
+@page { margin:2.8cm 2cm 2.4cm 2.3cm; }
+body { font-family:'DejaVu Serif',serif; font-size:10pt; line-height:1.55; color:#233936; }
+header { line-height:1.2; position:fixed; top:-1.9cm; left:0; right:0; height:1.3cm; border-bottom:2px solid #19675d; font-family:'DejaVu Sans',sans-serif; }
+.brand { font-size:12pt; color:#124b46; font-weight:bold; letter-spacing:2px; }
+.series { font-size:7pt; letter-spacing:2px; color:#5f7772; margin-top:3px; }
+.rail { position:fixed; left:-1.1cm; top:-1.9cm; width:5px; height:25.9cm; background:#19675d; }
+.docket { font-family:'DejaVu Sans',sans-serif; font-size:7pt; color:#647b73; text-transform:uppercase; border-bottom:1px solid #d8e3dc; padding-bottom:12px; margin-bottom:24px; }
+h1 { font-family:'DejaVu Sans',sans-serif; font-size:20pt; line-height:1.2; color:#124b46; text-align:left; margin:24px 0 20px; font-weight:normal; }
+h2 { font-family:'DejaVu Sans',sans-serif; font-size:11pt; color:#19675d; border-bottom:1px solid #c5d8cd; padding-bottom:5px; margin:22px 0 8px; }
+h3 { font-size:10pt; margin:16px 0 6px; }
+h2,h3,h4 { page-break-after:avoid; }
+.amount { white-space:nowrap; }
+p { margin:0 0 10px; text-align:left; }
+ul,ol { padding-left:20px; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:9pt; }
+th { font-family:'DejaVu Sans',sans-serif; text-align:left; background:#e7f0e9; color:#17594f; }
+td,th { padding:8px; border-bottom:1px solid #ccd9d0; vertical-align:top; }
+.signature { border-top:1px solid #b7c9be; margin-top:35px; padding-top:12px; }
+.signature p { text-align:left; }
+.center { text-align:left; }
+footer { position:fixed; bottom:-1.35cm; font-family:'DejaVu Sans',sans-serif; font-size:7pt; color:#63796f; }
+
+.pdf-answer-table { margin:0; table-layout:fixed; font-size:9pt; }
+.pdf-answer-table th { width:52%; font-weight:normal; background:#f2f5ef; color:#506b60; }
+.pdf-answer-table td,.pdf-answer-table th { border:0; border-bottom:1px solid #e0e6dc; padding:8px 10px; text-align:left; overflow-wrap:break-word; }
+.pdf-answer-table td.pdf-numeric,.pdf-data-table td.pdf-numeric { text-align:right; font-variant-numeric:tabular-nums; }
+.pdf-numeric { white-space:nowrap; text-align:right; font-family:"DejaVu Sans",sans-serif; }
+.pdf-absent { color:#819487; font-style:italic; font-size:8pt; }
+.pdf-record-title { font: bold 9pt 'DejaVu Sans'; color:#19675d; background:#edf3e9; padding:7px 10px; margin:16px 0 0; }
+.pdf-answer-text { border-left:2px solid #bfd3c5; padding-left:12px; margin-bottom:14px; }
+.pdf-data-table { table-layout:fixed; font-size:8pt; }
+.pdf-data-table td,.pdf-data-table th { overflow-wrap:break-word; }
+.cabinet-logo {max-width:90px;max-height:28px;}
+</style></head><body><div class="rail"></div><header>{% if cabinet.logo|default(null) %}<img class="cabinet-logo" src="{{ cabinet.logo }}" alt="Logo">{% else %}<div class="brand">ML2C</div>{% endif %}<div class="series">ATELIER DES ACTES / {{ document.mission is null ? 'PRÉSENTATION' : (annuel|default(false) ? 'JURIDIQUE ANNUEL' : 'CONSTITUTION') }}</div></header>
+<div class="docket">{{ document.groupe }} · {{ document.mission.dossier.raisonSociale|default('Cabinet') }} · Projet de travail</div>
+{% if cabinet.entete|default('') %}<p>{{ cabinet.entete|nl2br }}</p>{% endif %}
+{{ document.contenu|raw }}
+{% if cabinet.pied|default('') %}<p>{{ cabinet.pied|nl2br }}</p>{% endif %}
+<footer>ML2C · {{ document.mission is null ? 'Présentation documentaire' : (annuel|default(false) ? 'Juridique annuel' : 'Dossier de création') }} · Validation et signature distinctes de la génération</footer></body></html>

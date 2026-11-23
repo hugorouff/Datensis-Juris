@@ -1,0 +1,39 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row_render %}
+    {% set wide = 'textarea' in block_prefixes or 'collection' in block_prefixes or (compound and 'choice' in block_prefixes) %}
+    <div class="q-field {{ wide ? 'q-field-wide' }} {{ errors|length ? 'q-field-invalid' }}">
+        {{ form_label(form) }}
+        {{ form_widget(form, widget_attr) }}
+        {{ form_help(form) }}{{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block choice_widget_expanded %}
+    <div {{ block('widget_container_attributes') }} class="q-choices" role="group" aria-label="{{ label }}">
+    {% for child in form %}<div class="q-choice">{{ form_widget(child) }}{{ form_label(child, null, {translation_domain:choice_translation_domain}) }}</div>{% endfor %}
+    </div>
+{% endblock %}
+
+{% block collection_widget %}
+    {% set colonnes = prototype is defined ? prototype.children : [] %}
+    {% set attr = attr|merge({'data-collection':'', 'data-prototype': prototype is defined ? form_widget(prototype) : ''}) %}
+    <div class="collection-shell">
+    {% if colonnes|length > 0 and colonnes|length <= 4 %}
+        <div class="collection-scroll"><table class="collection-table"><thead><tr>{% for col in colonnes %}<th scope="col">{{ col.vars.label }}</th>{% endfor %}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody {{ block('widget_container_attributes') }}>{% for child in form %}{{ form_widget(child) }}{% endfor %}</tbody></table></div>
+    {% else %}
+        <div {{ block('widget_container_attributes') }} class="collection-records">{% for child in form %}{{ form_widget(child) }}{% endfor %}</div>
+    {% endif %}
+        <p class="collection-empty">Aucun élément renseigné. Ajoutez une ligne si nécessaire.</p>
+        <div class="collection-actions"></div>
+    </div>
+{% endblock %}
+
+{% block ligne_widget %}
+    {% if form.children|length <= 4 %}
+        <tr data-collection-row>{% for child in form %}<td>{{ form_widget(child, {attr:{'aria-label':child.vars.label}}) }}{{ form_help(child) }}{{ form_errors(child) }}</td>{% endfor %}<td class="collection-remove"></td></tr>
+    {% else %}
+        <section class="collection-record" data-collection-row><div class="record-head"><strong>Fiche <span class="record-index"></span></strong><span class="collection-remove"></span></div><div class="record-fields">{% for child in form %}{{ form_row(child) }}{% endfor %}</div></section>
+    {% endif %}
+{% endblock %}

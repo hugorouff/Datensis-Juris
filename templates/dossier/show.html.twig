@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% block title %}{{ dossier.raisonSociale }}{% endblock %}
+{% block head %}{% include 'dossier/_head.html.twig' %}{% endblock %}
+{% block actions %}
+    <a class="btn" href="{{ path('app_dossier_permanent', {id: dossier.id}) }}">Dossier permanent</a>
+    <a class="btn btn-primary" href="{{ path('app_mission_new', {id: dossier.id}) }}">Nouvelle mission</a>
+{% endblock %}
+
+{% block body %}
+{% include 'dossier/_tabs.html.twig' with {actif: 'missions'} %}
+
+<h2 class="section-title">{{ compte.actives }} mission{{ compte.actives > 1 ? 's' }} liée{{ compte.actives > 1 ? 's' }} au dossier</h2>
+
+<nav class="subtabs" aria-label="Filtrer les missions">
+    {% set onglets = {'actives': 'Toutes non annulées', 'a-completer': 'À compléter', 'terminees': 'Terminées', 'annulees': 'Annulées'} %}
+    {% for code, label in onglets %}
+        <a class="{{ filtre == code ? 'active' }}" href="{{ path('app_dossier_show', {id: dossier.id, filtre: code, q: q, modele: modeleId ?: null}) }}">
+            {{ label }}{% if compte[code] > 0 %} <span class="count">{{ compte[code] }}</span>{% endif %}
+        </a>
+    {% endfor %}
+</nav>
+
+<form class="filters" method="get" action="{{ path('app_dossier_show', {id: dossier.id}) }}">
+    <input type="hidden" name="filtre" value="{{ filtre }}">
+    <div class="searchbar">
+        {{ i.icon('search') }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Rechercher une mission…">
+    </div>
+    <select name="modele" onchange="this.form.requestSubmit()" aria-label="Type de mission">
+        <option value="">Type de mission</option>
+        {% for m in modeles %}<option value="{{ m.id }}" {{ m.id == modeleId ? 'selected' }}>{{ m.nom }}</option>{% endfor %}
+    </select>
+</form>
+
+<section class="card card-flush">
+    <table class="table table-rows">
+        <thead><tr><th>Type</th><th>État</th><th>Collaborateurs</th><th></th></tr></thead>
+        <tbody>
+        {% for m in missions %}
+            <tr>
+                <td><a class="row-link" href="{{ path('app_mission_show', {id: m.id}) }}">{{ m.titre }}</a></td>
+                <td>
+                    <span class="badge {{ m.statut.badge }}">{{ m.statut.label }}</span>
+                    <div class="muted small">Mise à jour {{ m.updatedAt|time_ago }}</div>
+                </td>
+                <td>{% for u in dossier.collaborateurs %}<span class="avatar" title="{{ u.nom }}">{{ u.initiales }}</span>{% endfor %}</td>
+                <td class="td-actions"><a class="icon-btn" href="{{ path('app_mission_show', {id: m.id}) }}" title="Ouvrir la mission">{{ i.icon('eye') }}</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="empty">Aucune mission ici. Cliquez sur « Nouvelle mission » pour en créer une.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

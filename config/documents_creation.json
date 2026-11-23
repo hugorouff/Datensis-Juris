@@ -1,0 +1,107 @@
+[
+  {
+    "modele": "retroplanning-creation",
+    "titre": "Rétroplanning de la création d’entreprise",
+    "groupe": "Informations légales"
+  },
+  {
+    "modele": "statuts",
+    "titre": "Statuts",
+    "groupe": "Statuts et annexes"
+  },
+  {
+    "modele": "etat-actes-accomplis",
+    "titre": "État des actes accomplis pour la société",
+    "groupe": "Statuts et annexes"
+  },
+  {
+    "modele": "declaration-conjoint",
+    "titre": "Déclaration du conjoint commun en biens de {{ personne.nom_complet }}",
+    "groupe": "Statuts et annexes",
+    "par": "associes",
+    "si_champ": "regime_matrimonial",
+    "si_contient": "communauté",
+    "formes": [
+      "SCI",
+      "SARL",
+      "EURL",
+      "Société civile"
+    ]
+  },
+  {
+    "modele": "creation-transmission-client",
+    "titre": "Courrier de transmission au client",
+    "groupe": "Courriers"
+  },
+  {
+    "modele": "creation-courrier-jal",
+    "titre": "Trame de courrier pour le journal d’annonces légales",
+    "groupe": "Courriers"
+  },
+  {
+    "modele": "creation-mail-projet",
+    "titre": "Courriel d’envoi du projet de statuts",
+    "groupe": "Courriers"
+  },
+  {
+    "modele": "creation-option-is",
+    "titre": "Courrier d’option IS",
+    "groupe": "Courriers",
+    "si_reponse": "option_is",
+    "valeur": "Oui"
+  },
+  {
+    "modele": "creation-option-tva",
+    "titre": "Courrier d’option à la TVA : {{ personne.adresse }}",
+    "groupe": "Courriers",
+    "par": "biens_tva",
+    "si_champ": "option",
+    "si_contient": "Oui"
+  },
+  {
+    "modele": "creation-transmission-finale",
+    "titre": "Courrier de transmission finale au client",
+    "groupe": "Courriers"
+  },
+  {
+    "modele": "creation-information-client",
+    "titre": "Courrier d’information au client",
+    "groupe": "Courriers"
+  },
+  {
+    "modele": "creation-statuts-publics",
+    "titre": "Statuts (version publique)",
+    "groupe": "Documents anonymisés"
+  },
+  {
+    "modele": "creation-domiciliation",
+    "titre": "Autorisation de domiciliation",
+    "groupe": "Documents de formalités"
+  },
+  {
+    "modele": "creation-pouvoir",
+    "titre": "Pouvoir pour les formalités",
+    "groupe": "Documents de formalités"
+  },
+  {
+    "modele": "creation-non-condamnation",
+    "titre": "Déclaration de non-condamnation pénale de {{ personne.nom_complet }}",
+    "groupe": "Documents de formalités",
+    "par": "dirigeants_creation"
+  },
+  {
+    "modele": "creation-annonce",
+    "titre": "Annonce légale",
+    "groupe": "Documents de formalités"
+  },
+  {
+    "modele": "creation-recapitulatif",
+    "titre": "Récapitulatif de mission",
+    "groupe": "Autres documents"
+  },
+  {
+    "modele": "creation-mandat-confidentialite",
+    "titre": "Acte de mandat pour demande de confidentialité auprès de l’INPI",
+    "groupe": "Autres documents"
+  }
+]

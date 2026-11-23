@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Audit FEC{% endblock %}
+{% block heading %}Audit FEC{% endblock %}
+{% block body %}
+<section class="card form-card">
+    <p class="muted">Déposez un Fichier des Écritures Comptables : l’outil contrôle la structure (18 colonnes), les dates, les montants et l’équilibre de chaque écriture. Le fichier n’est pas conservé.</p>
+    {{ form(form) }}
+</section>
+
+{% if rapport %}
+<section class="card">
+    <div class="card-head"><h2>Résultat pour {{ nom }}</h2></div>
+    <div class="stats">
+        <div class="stat"><strong>{{ rapport.lignes|number_format(0, ',', ' ') }}</strong><span>lignes</span></div>
+        <div class="stat"><strong>{{ rapport.ecritures|number_format(0, ',', ' ') }}</strong><span>écritures</span></div>
+        <div class="stat"><strong>{{ rapport.debit|number_format(2, ',', ' ') }} €</strong><span>total débit</span></div>
+        <div class="stat"><strong>{{ rapport.credit|number_format(2, ',', ' ') }} €</strong><span>total crédit</span></div>
+    </div>
+    {% if rapport.debut %}<p class="muted">Période couverte : du {{ rapport.debut }} au {{ rapport.fin }}.</p>{% endif %}
+
+    {% if rapport.anomalies is empty %}
+        <div class="flash flash-success">Aucune anomalie détectée par ces contrôles de base.</div>
+    {% else %}
+        <div class="flash flash-danger">{{ rapport.anomalies|length }}{{ rapport.tronque ? '+' }} anomalie(s) détectée(s).</div>
+        <ul class="anomalies">
+            {% for a in rapport.anomalies %}<li>{{ a }}</li>{% endfor %}
+        </ul>
+        {% if rapport.tronque %}<p class="muted">Liste tronquée aux 50 premières anomalies.</p>{% endif %}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier – {{ document.titre }}{% endblock %}
+{% block head %}
+<nav class="crumbs">
+    <a href="{{ path('app_dossier_index') }}">Missions et dossiers</a><span>›</span>
+    <a href="{{ path('app_dossier_show', {id: mission.dossier.id}) }}">{{ mission.dossier.raisonSociale }}</a><span>›</span>
+    <a href="{{ path('app_mission_onglet', {id: mission.id, onglet: 'documents'}) }}">{{ mission.titre }}</a><span>›</span>
+    <strong>{{ document.titre }}</strong>
+</nav>
+{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_mission_onglet', {id: mission.id, onglet: 'documents'}) }}">Annuler</a>{% endblock %}
+
+{% block body %}
+<div class="document-workspace"><section class="card">
+    <p class="muted">Une fois modifié à la main, ce document ne sera plus écrasé lors d’une régénération.</p>
+
+    <div class="editor-toolbar" role="toolbar" aria-label="Mise en forme">
+        <button type="button" data-cmd="bold" title="Gras"><b>G</b></button>
+        <button type="button" data-cmd="italic" title="Italique"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="Souligné"><u>S</u></button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="justifyLeft" title="Aligner à gauche">⟸</button>
+        <button type="button" data-cmd="justifyCenter" title="Centrer">⟺</button>
+        <button type="button" data-cmd="justifyRight" title="Aligner à droite">⟹</button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="formatBlock" data-val="<h2>" title="Titre">Titre</button>
+        <button type="button" data-cmd="formatBlock" data-val="<p>" title="Paragraphe">Texte</button>
+        <button type="button" data-cmd="insertUnorderedList" title="Liste à puces">• Liste</button>
+    </div>
+
+    <div id="editeur" class="editor" contenteditable="true" spellcheck="true">{{ document.contenu|raw }}</div>
+
+    <form method="post" id="editeur-form" class="editor-actions">
+        <input type="hidden" name="_token" value="{{ csrf_token('document-' ~ document.id) }}">
+        <input type="hidden" name="contenu" id="editeur-contenu">
+        <button class="btn btn-primary" type="submit">Enregistrer le document</button>
+    </form>
+</section>
+
+<aside class="pdf-panel card"><span class="eyebrow">VERSION ENREGISTRÉE</span><h2>{{ document.titre }}</h2><p class="muted">Le PDF reprend la dernière version enregistrée. Enregistrez vos corrections pour les retrouver dans l’aperçu du dossier.</p><iframe title="PDF enregistré du document en cours de modification" src="{{ path('app_document_pdf',{id:document.id}) }}#toolbar=0"></iframe></aside></div>
+<script>
+(function () {
+    var editeur = document.getElementById('editeur');
+    var form = document.getElementById('editeur-form');
+    document.querySelectorAll('.editor-toolbar button').forEach(function (b) {
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function () {
+            document.execCommand(b.dataset.cmd, false, b.dataset.val || null);
+            editeur.focus();
+        });
+    });
+    form.addEventListener('submit', function () {
+        document.getElementById('editeur-contenu').value = editeur.innerHTML;
+    });
+})();
+</script>
+{% endblock %}

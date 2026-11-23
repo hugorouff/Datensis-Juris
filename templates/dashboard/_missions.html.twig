@@ -1,0 +1,17 @@
+{% if missions is empty %}
+    <p class="empty">Aucune mission pour le moment. Ouvrez un dossier pour en créer une.</p>
+{% else %}
+<table class="table table-rows">
+    <thead><tr><th>Dossier</th><th>Mission</th><th>Échéance</th><th>État</th></tr></thead>
+    <tbody>
+    {% for m in missions %}
+        <tr>
+            <td><a class="row-link" href="{{ path('app_dossier_show', {id: m.dossier.id}) }}">{{ m.dossier.raisonSociale }}</a></td>
+            <td><a href="{{ path('app_mission_show', {id: m.id}) }}">{{ m.titre }}</a></td>
+            <td class="{{ m.enRetard ? 'text-danger' }}">{{ m.echeance ? m.echeance|date('d/m/Y') : '—' }}</td>
+            <td><span class="badge {{ m.statut.badge }}">{{ m.statut.label }}</span> <span class="muted small">{{ m.updatedAt|time_ago }}</span></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}

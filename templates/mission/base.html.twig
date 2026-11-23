@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ mission.titre }} – {{ mission.dossier.raisonSociale }}{% endblock %}
+
+{% block head %}
+<nav class="crumbs" aria-label="Fil d’Ariane">
+    <a href="{{ path('app_dossier_index') }}">Portefeuille</a><span>›</span>
+    <a href="{{ path('app_dossier_show', {id: mission.dossier.id}) }}">{{ mission.dossier.raisonSociale }}</a><span>›</span>
+    <strong>{{ mission.titre }}</strong>
+</nav>
+{% endblock %}
+
+{% block actions %}
+    {% if mission.aUnQuestionnaire %}
+        <a class="btn" href="{{ path('app_mission_onglet', {id: mission.id, onglet: 'questionnaire'}) }}">
+            {{ mission.statut.value == 'a_completer' ? 'Remplir le questionnaire' : 'Reprendre le questionnaire' }}
+        </a>
+    {% endif %}
+    {% if mission.documents|length > 0 %}
+        <a class="btn btn-primary" href="{{ path('app_document_zip', {id: mission.id}) }}" data-turbo="false">Télécharger les documents</a>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+<nav class="tabs tabs-6" aria-label="Sections de la mission">
+    {% set onglets = {questionnaire: 'Saisie', documents: 'Actes', signatures: 'Signature', formalites: 'Démarches', archivage: 'Pièces', chronologie: 'Historique'} %}
+    {% for code, label in onglets %}
+        <a class="{{ onglet == code ? 'active' }}" href="{{ path('app_mission_onglet', {id: mission.id, onglet: code}) }}"><span class="tab-number">0{{ loop.index }}</span>{{ label }}</a>
+    {% endfor %}
+</nav>
+
+<div class="mission-bar">
+    <div>
+        <span class="badge {{ mission.statut.badge }}">{{ mission.statut.label }}</span>
+        {% if mission.echeance %}<span class="muted small {{ mission.enRetard ? 'text-danger' }}">Échéance : {{ mission.echeance|date('d/m/Y') }}</span>{% endif %}
+        <span class="muted small">Mise à jour {{ mission.updatedAt|time_ago }}</span>
+    </div>
+    <form method="post" action="{{ path('app_mission_statut', {id: mission.id}) }}" class="inline-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('mission-' ~ mission.id) }}">
+        {% if mission.statut.value in ['terminee', 'annulee'] %}
+            <button class="btn btn-sm" name="statut" value="en_cours" type="submit">Rouvrir la mission</button>
+        {% else %}
+            <button class="btn btn-sm" name="statut" value="terminee" type="submit">Marquer comme terminée</button>
+            <button class="btn btn-sm btn-ghost-danger" name="statut" value="annulee" type="submit" data-turbo-confirm="Annuler cette mission ?">Annuler la mission</button>
+        {% endif %}
+    </form>
+</div>
+
+{% block tab %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,1 @@
+<h1>{{ entree.titre }}</h1><p>Registre interne du cabinet — {{ entree.dateCreation|date('d/m/Y H:i') }}</p>{% for cle,valeur in entree.donnees %}<h2>{{ cle|replace({'_':' '})|capitalize }}</h2><p>{{ valeur|default('—')|nl2br }}</p>{% endfor %}<p>Document de suivi interne ; ne vaut pas facture fiscale ni confirmation d’une opération externe.</p>

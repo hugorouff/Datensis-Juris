@@ -1,0 +1,19 @@
+<h1>PROJET D’AFFECTATION DU RÉSULTAT</h1>
+<p>{{ d.denomination }} — Exercice clos le {{ d.exercice_clos|date('d/m/Y') }}.</p>
+<table><tr><th>Poste</th><th>Montant (€)</th></tr>
+<tr><td>Résultat net</td><td>{{ d.resultat|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Autres réserves avant affectation</td><td>{{ d.autres_reserves_avant|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Prélèvement sur les réserves</td><td>{{ d.prelevement_reserves|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dotation réserve légale</td><td>{{ d.reserve_legale|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dotation autres réserves</td><td>{{ d.affectation_reserves|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dotation réserves contractuelles</td><td>{{ d.reserve_statutaire|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dotation réserves réglementées</td><td>{{ d.reserve_reglementee|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dotation au report à nouveau (résultat et mouvements des réserves)</td><td>{{ d.affectation_report|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dividendes financés par le report antérieur</td><td>{{ d.prelevement_report|default(0)|number_format(2, ',', ' ') }}</td></tr>
+<tr><td>Dividendes bruts</td><td>{{ d.dividendes|default(0)|number_format(2, ',', ' ') }}</td></tr>
+</table>
+<p>Solde des autres réserves après mouvements : {{ (d.autres_reserves_avant + d.affectation_reserves - d.prelevement_reserves)|number_format(2, ',', ' ') }} €.</p>
+<p>Report à nouveau total après affectation : {{ d.report_apres|number_format(2, ',', ' ') }} €.</p>
+<p>Répartition des dividendes : {{ d.repartition_dividendes|default('sans objet ou à compléter')|nl2br }}.</p>
+<p>Mise en paiement envisagée : {{ d.date_paiement_dividendes|default('sans objet ou à compléter') }}.</p>
+<p>Le cabinet doit vérifier le caractère distribuable des sommes et les contraintes statutaires, financières et fiscales. Ce document ne transmet aucune décision.</p>

@@ -1,0 +1,10 @@
+<h1>PROJET D’ATTESTATION ET DE POUVOIR — SCI</h1>
+<p>La société {{ d.denomination }}, {{ d.forme }}, au capital de {{ d.capital|number_format(2, ',', ' ') }} €, sise {{ d.adresse }}, {{ d.code_postal }} {{ d.ville }}, immatriculée au RCS de {{ d.greffe }} sous le numéro {{ d.siren }}, représentée par le ou les signataires habilités,</p>
+<p>établira, après vérification et signature, l’attestation de conformité des documents relatifs à l’exercice clos le {{ d.exercice_clos|date('d/m/Y') }}.</p>
+<h2>Pièces à contrôler</h2>{% for p in d.pieces_attendues %}<p>{{ p.nom }} — {{ p.categorie }} — {{ p.statut }}. {{ p.notes }}</p>{% else %}<p>Liste des pièces à compléter.</p>{% endfor %}
+<h2>Mandat de formalités à compléter</h2>
+<p>Mandataire : {{ d.mandataire_identite|default('À RENSEIGNER AVANT SIGNATURE') }}.</p>
+<p>Adresse / siège : {{ d.mandataire_adresse|default('À RENSEIGNER') }}. Immatriculation : {{ d.mandataire_rcs|default('À RENSEIGNER') }}. Représentant : {{ d.mandataire_representant|default('À RENSEIGNER') }}.</p>
+<p>Étendue des pouvoirs : {{ d.mandataire_pouvoirs|default('À DÉFINIR PAR LE CABINET')|nl2br }}.</p>
+<p>Les obligations de dépôt doivent être déterminées selon la situation de la SCI. Aucun dépôt n’est effectué par la génération de ce projet.</p>
+<div class="signature"><p>Le mandant — signature après contrôle</p><p>Le mandataire — acceptation et signature</p></div>

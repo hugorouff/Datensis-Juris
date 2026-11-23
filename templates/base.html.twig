@@ -1,24 +1,118 @@
+{% import '_icons.html.twig' as i %}
+{% set rt = app.request.attributes.get('_route')|default('') %}
+{% set rslug = app.request.attributes.get('slug') %}
+{% set rpage = app.request.attributes.get('page') %}
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Portefeuille{% endblock %} – Datensis Juris</title>
+    <link rel="icon" href="{{ asset('images/datensis-light.png') }}">
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <a class="brand" href="{{ path('app_dashboard') }}"><span class="datensis-mark" aria-hidden="true"></span><span class="juris-brand-name">Datensis Juris</span></a>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        <nav class="nav" aria-label="Navigation du cabinet">
+            <span class="nav-caption">PILOTER</span>
+            {# --- Tableau de bord --- #}
+            {% set g1 = rt in ['app_dashboard', 'app_section'] %}
+            <details name="navigation-cabinet" class="nav-group" {{ g1 ? 'open' }}>
+                <summary class="nav-item {{ g1 ? 'active' }}">{{ i.icon('monitor') }}<span>Vue d’ensemble</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
+                <div class="nav-sub">
+                    {% for s, label in sections() %}
+                        <a href="{{ path('app_section', {slug: s}) }}" class="{{ rt == 'app_section' and rslug == s ? 'active' }}">{{ label }}</a>
+                    {% endfor %}
+                </div>
+            </details>
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+            {# --- Missions et dossiers --- #}
+            <a class="nav-item {{ rt starts with 'app_dossier' or rt starts with 'app_mission' or rt starts with 'app_document' or rt starts with 'app_suivi' ? 'active' }}" href="{{ path('app_dossier_index') }}">
+                {{ i.icon('briefcase') }}<span>Portefeuille</span>
+            </a>
+
+            <span class="nav-caption">ORGANISER</span>
+            {% set g3 = rt starts with 'app_fiche' or rt starts with 'app_clause' %}
+            <details name="navigation-cabinet" class="nav-group" {{ g3 ? 'open' }}>
+                <summary class="nav-item {{ g3 ? 'active' }}">{{ i.icon('folder') }}<span>Répertoire</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
+                <div class="nav-sub">
+                    <a href="{{ path('app_fiche_index', {slug: 'personnes-morales'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'personnes-morales' ? 'active' }}">Entités</a>
+                    <a href="{{ path('app_fiche_index', {slug: 'personnes-physiques'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'personnes-physiques' ? 'active' }}">Contacts</a>
+                    <a href="{{ path('app_fiche_index', {slug: 'organismes'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'organismes' ? 'active' }}">Organismes</a>
+                    <a href="{{ path('app_fiche_index', {slug: 'banques'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'banques' ? 'active' }}">Banques</a>
+                    <a href="{{ path('app_clause_index') }}" class="{{ rt starts with 'app_clause' ? 'active' }}">Clauses</a>
+                </div>
+            </details>
+
+            <a class="nav-item {{ rt == 'app_profil' or rt starts with 'app_page_compte' or rt starts with 'app_utilisateur' ? 'active' }}" href="{{ path('app_profil') }}">
+                {{ i.icon('user') }}<span>Profil client</span>
+            </a>
+
+            <span class="nav-caption">PRODUIRE</span>
+            {% set g5 = rt starts with 'app_outils' or rt starts with 'app_modele' %}
+            <details name="navigation-cabinet" class="nav-group" {{ g5 ? 'open' }}>
+                <summary class="nav-item {{ g5 ? 'active' }}">{{ i.icon('tool') }}<span>Atelier & contrôles</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
+                <div class="nav-sub">
+                    <a href="{{ path('app_outils_fec') }}" class="{{ rt == 'app_outils_fec' ? 'active' }}">Contrôle FEC</a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_outils_transfert') }}" class="{{ rt == 'app_outils_transfert' ? 'active' }}">Transferts</a>
+                        <a href="{{ path('app_outils_roles') }}" class="{{ rt == 'app_outils_roles' ? 'active' }}">Permissions</a>
+                        <a href="{{ path('app_modele_index') }}" class="{{ rt starts with 'app_modele' ? 'active' }}">Modèles</a>
+                    {% endif %}
+                </div>
+            </details>
+
+            {# --- Aide --- #}
+            {% set g6 = rt == 'app_page_aide' %}
+            <details name="navigation-cabinet" class="nav-group" {{ g6 ? 'open' }}>
+                <summary class="nav-item {{ g6 ? 'active' }}">{{ i.icon('help') }}<span>Ressources</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
+                <div class="nav-sub">
+                    <a href="{{ path('app_page_aide', {page: 'support'}) }}" class="{{ g6 and rpage == 'support' ? 'active' }}">Assistance</a>
+                    <a href="{{ path('app_page_aide', {page: 'fiches-juridiques'}) }}" class="{{ g6 and rpage == 'fiches-juridiques' ? 'active' }}">Repères juridiques</a>
+                    <a href="{{ path('app_page_aide', {page: 'manuel'}) }}" class="{{ g6 and rpage == 'manuel' ? 'active' }}">Guide pratique</a>
+                    <a href="{{ path('app_page_aide', {page: 'faq'}) }}" class="{{ g6 and rpage == 'faq' ? 'active' }}">FAQ</a>
+                </div>
+            </details>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar"><span class="topbar-label">VOTRE ESPACE DE TRAVAIL</span>
+            <form class="search" action="{{ path('app_dossier_index') }}" method="get" role="search">
+                {{ i.icon('search') }}
+                <input type="search" name="q" placeholder="Rechercher un dossier…" value="{{ app.request.query.get('q') }}">
+            </form>
+
+            <div class="topbar-right">
+                {% set nb = nb_points_attention() %}
+                {% if nb > 0 %}
+                    <a class="pill pill-danger" href="{{ path('app_section', {slug: 'points-d-attention'}) }}">{{ nb }} point{{ nb > 1 ? 's' }} d’attention</a>
+                {% endif %}
+                <span class="user"><span class="avatar">{{ app.user.initiales }}</span>{{ app.user.nom }}</span>
+                <a class="btn btn-sm" href="{{ path('app_logout') }}">Se déconnecter</a>
+            </div>
+        </header>
+
+        <main class="content">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            <div class="page-head">
+                {% block head %}<h1>{% block heading %}Portefeuille{% endblock %}</h1>{% endblock %}
+                <div class="page-actions">{% block actions %}{% endblock %}</div>
+            </div>
+
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="footer">Datensis Juris – application interne</footer>
+    </div>
+</div>
+</body>
 </html>

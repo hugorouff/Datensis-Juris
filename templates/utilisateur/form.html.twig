@@ -1,0 +1,5 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ nouveau ? 'Nouvel utilisateur' : 'Modifier l’utilisateur' }}{% endblock %}
+{% block heading %}{{ nouveau ? 'Nouvel utilisateur' : 'Modifier l’utilisateur' }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_utilisateur_index') }}">Retour</a>{% endblock %}
+{% block body %}<section class="card form-card">{{ form(form) }}</section>{% endblock %}

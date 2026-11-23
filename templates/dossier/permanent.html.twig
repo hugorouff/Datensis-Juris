@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block title %}Dossier permanent – {{ dossier.raisonSociale }}{% endblock %}
+{% block head %}
+<nav class="crumbs">
+    <a href="{{ path('app_dossier_index') }}">Missions et dossiers</a><span>›</span>
+    <a href="{{ path('app_dossier_show', {id: dossier.id}) }}">{{ dossier.raisonSociale }}</a><span>›</span>
+    <strong>Dossier permanent</strong>
+</nav>
+{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_dossier_edit', {id: dossier.id}) }}">Modifier les informations</a>{% endblock %}
+
+{% block body %}
+<section class="card">
+    <div class="card-head"><h2>Identité de la société</h2></div>
+    <dl class="defs">
+        <div><dt>Raison sociale</dt><dd>{{ dossier.raisonSociale }}</dd></div>
+        <div><dt>Forme juridique</dt><dd>{{ dossier.formeJuridique ?: '—' }}</dd></div>
+        <div><dt>SIREN</dt><dd>{{ dossier.sirenFormate ?: '—' }}</dd></div>
+        <div><dt>Capital</dt><dd>{{ dossier.capital ? dossier.capital|number_format(2, ',', ' ') ~ ' €' : '—' }}</dd></div>
+        <div><dt>Siège</dt><dd>{{ [dossier.adresse, dossier.codePostal, dossier.ville]|filter(v => v)|join(', ') ?: '—' }}</dd></div>
+        <div><dt>Représentant légal</dt><dd>{{ dossier.representantLegal ?: '—' }}</dd></div>
+        <div><dt>Clôture de l’exercice</dt><dd>{{ dossier.dateCloture ? dossier.dateCloture|date('d/m') : '—' }}</dd></div>
+        <div><dt>Collaborateurs</dt><dd>{% for u in dossier.collaborateurs %}<span class="avatar" title="{{ u.nom }}">{{ u.initiales }}</span>{% else %}—{% endfor %}</dd></div>
+    </dl>
+</section>
+
+<section class="card">
+    <div class="card-head"><h2>Tous les documents du dossier</h2></div>
+    {% set vide = true %}
+    {% for m in dossier.missions %}
+        {% if m.documents|length > 0 %}
+            {% set vide = false %}
+            <h3 class="doc-group">{{ m.titre }}</h3>
+            <ul class="docs">
+                {% for doc in m.documents %}
+                    <li>
+                        <div><strong>{{ doc.titre }}</strong></div>
+                        <div class="doc-actions">
+                            <a class="btn btn-sm btn-outline" href="{{ path('app_document_pdf', {id: doc.id}) }}" target="_blank" data-turbo="false">PDF</a>
+                            <a class="btn btn-sm btn-outline" href="{{ path('app_document_docx', {id: doc.id}) }}" data-turbo="false">DOCX</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endfor %}
+    {% if vide %}<p class="empty">Aucun document généré pour le moment.</p>{% endif %}
+</section>
+{% endblock %}

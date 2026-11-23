@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block title %}Transfert de portefeuille{% endblock %}
+{% block heading %}Transfert de portefeuille{% endblock %}
+{% block body %}
+<section class="card form-card">
+    <p class="muted">Remplace un collaborateur par un autre sur tous les dossiers où il figure (départ, congé long, réorganisation).</p>
+    {{ form(form) }}
+</section>
+{% endblock %}

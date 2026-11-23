@@ -1,0 +1,32 @@
+<h1>{{ mission.dossier.raisonSociale }}</h1>
+<h2>{{ mission.titre }}</h2>
+<p><strong>Synthèse des informations enregistrées</strong> — {{ mission.updatedAt|date('d/m/Y H:i:s') }}</p>
+<p>Document de travail. Les actes sont générés depuis le bouton « Enregistrer et générer les documents ».</p>
+{% if alertes %}<h2>Points de cadrage à vérifier</h2><ul>{% for alerte in alertes %}<li>{{ alerte }}</li>{% endfor %}</ul>{% endif %}
+{% if analyse|default(null) %}<h2>Analyse et contrôle du projet d’affectation</h2>{% for bloc, titre in {analyse:'',reserve:'Dotation de la réserve légale',distribution:'Distribution de dividende',reliquat:'Affectation du reliquat de résultat',mouvements:'Ventilation des autres réserves et contrôles'} %}{% if titre %}<h3>{{ titre }}</h3>{% endif %}{% include 'mission/_analyse_affectation.html.twig' %}{% endfor %}{% endif %}
+{% macro valeur(valeur, champ) %}
+    {% if valeur is null or valeur is same as('') or valeur is same as([]) %}<span class="pdf-absent">Non renseigné</span>
+    {% elseif champ.type|default('text') == 'personne' %}{{ valeur.nom_complet|default(valeur.libelle|default('Fiche sélectionnée')) }}
+    {% elseif champ.type|default('text') == 'personnes' %}{% for personne in valeur %}{{ personne.nom_complet|default(personne.libelle|default('Fiche sélectionnée')) }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+    {% else %}{{ valeur|valeur_questionnaire(champ)|nl2br }}{% endif %}
+{% endmacro %}
+{% import _self as affichage %}
+{% for champ in champs %}
+    {% if champ.section is defined %}<h2>{{ champ.section }}</h2>{% endif %}
+    {% set valeur = d[champ.name] is defined ? d[champ.name] : null %}
+    {% if champ.type|default('text') == 'lignes' %}
+        <h3>{{ champ.label|default(champ.name) }}</h3>
+        {% if valeur is null or valeur is same as([]) %}<p class="pdf-absent">Aucun élément renseigné.</p>
+        {% elseif champ.colonnes|length <= 4 %}
+            <table class="pdf-data-table"><thead><tr>{% for col in champ.colonnes %}<th>{{ col.label }}</th>{% endfor %}</tr></thead><tbody>
+            {% for ligne in valeur %}<tr>{% for col in champ.colonnes %}<td class="{{ col.type|default('') == 'number' ? 'pdf-numeric' }}">{{ affichage.valeur(ligne[col.name] is defined ? ligne[col.name] : null, col) }}</td>{% endfor %}</tr>{% endfor %}
+            </tbody></table>
+        {% else %}
+            {% for ligne in valeur %}<h4 class="pdf-record-title">Fiche {{ loop.index }}</h4><table class="pdf-answer-table"><tbody>{% for col in champ.colonnes %}<tr><th>{{ col.label }}</th><td class="{{ col.type|default('') == 'number' ? 'pdf-numeric' }}">{{ affichage.valeur(ligne[col.name] is defined ? ligne[col.name] : null, col) }}</td></tr>{% endfor %}</tbody></table>{% endfor %}
+        {% endif %}
+    {% elseif champ.type|default('text') == 'textarea' %}
+        <h3>{{ champ.label|default(champ.name) }}</h3><div class="pdf-answer-text">{{ affichage.valeur(valeur, champ) }}</div>
+    {% else %}
+        <table class="pdf-answer-table"><tbody><tr><th>{{ champ.label|default(champ.name) }}</th><td class="{{ champ.type|default('') == 'number' ? 'pdf-numeric' }}">{{ affichage.valeur(valeur, champ) }}</td></tr></tbody></table>
+    {% endif %}
+{% endfor %}

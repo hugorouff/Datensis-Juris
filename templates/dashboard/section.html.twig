@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block heading %}{{ titre }}{% endblock %}
+{% block body %}
+<section class="card card-flush">{% include 'dashboard/_missions.html.twig' %}</section>
+{% endblock %}

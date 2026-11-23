@@ -1,0 +1,238 @@
+[
+  {
+    "name": "dirigeants_creation",
+    "label": "Tous les dirigeants à inclure",
+    "type": "personnes",
+    "required": false,
+    "fiche": "personne_physique",
+    "section": "Dossier complet · personnes et rédaction"
+  },
+  {
+    "name": "ville_signature",
+    "label": "Lieu de signature",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "nombre_titres",
+    "label": "Nombre de titres",
+    "type": "number",
+    "required": false
+  },
+  {
+    "name": "apports_repartition",
+    "label": "Nature des apports et répartition entre associés",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "droits_titres",
+    "label": "Droits attachés aux titres",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "direction_pouvoirs",
+    "label": "Mandats, durée et pouvoirs de la direction",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "decisions_collectives",
+    "label": "Décisions collectives, convocations, quorum et majorités",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "transmission_titres",
+    "label": "Transmission et agrément",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "exercice_creation",
+    "label": "Dates des exercices et affectation du résultat",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "dissolution_creation",
+    "label": "Dissolution et liquidation",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "client_destinataire",
+    "label": "Destinataire des courriers",
+    "type": "text",
+    "required": false,
+    "section": "Courriers et options"
+  },
+  {
+    "name": "email_client",
+    "label": "Adresse mail du client",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "contact_cabinet",
+    "label": "Contact du cabinet",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "journal_annonces",
+    "label": "Support d’annonces légales",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "message_client",
+    "label": "Message à transmettre au client",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "option_is",
+    "label": "Préparer une option IS ?",
+    "type": "choice",
+    "required": false,
+    "choices": [
+      "Oui",
+      "Non"
+    ],
+    "aide": "Uniquement si le choix et l’éligibilité sont confirmés par le cabinet."
+  },
+  {
+    "name": "date_effet_is",
+    "label": "Date d’effet souhaitée de l’option IS",
+    "type": "date",
+    "required": false
+  },
+  {
+    "name": "service_impots",
+    "label": "Service des impôts destinataire",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "biens_tva",
+    "label": "Biens concernés par une éventuelle option TVA",
+    "type": "lignes",
+    "required": false,
+    "colonnes": [
+      {
+        "name": "reference",
+        "label": "Référence du bien",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "adresse",
+        "label": "Adresse complète",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "description",
+        "label": "Description et usage",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "preneur",
+        "label": "Preneur",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "option",
+        "label": "Préparer une option pour ce bien ?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "date_effet",
+        "label": "Date d’effet souhaitée",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "references_formalites",
+    "label": "Références des formalités réellement réalisées",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "instructions_suivi",
+    "label": "Informations de suivi à adresser au client",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "domiciliant_identite",
+    "label": "Identité du domiciliant",
+    "type": "text",
+    "required": false,
+    "section": "Domiciliation, pouvoirs et confidentialité"
+  },
+  {
+    "name": "domiciliant_qualite",
+    "label": "Qualité du domiciliant",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "domiciliation_conditions",
+    "label": "Justificatifs et conditions de domiciliation",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "mandataire_creation",
+    "label": "Identité du mandataire",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "adresse_mandataire",
+    "label": "Adresse du mandataire",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "etendue_mandat",
+    "label": "Étendue et limites du mandat",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "mentions_annonce",
+    "label": "Mentions complémentaires pour l’annonce légale",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "personnes_confidentialite",
+    "label": "Personnes, adresses et données visées par la confidentialité",
+    "type": "textarea",
+    "required": false
+  },
+  {
+    "name": "documents_anonymises",
+    "label": "Produire les versions publiques anonymisées disponibles ?",
+    "type": "choice",
+    "required": false,
+    "choices": [
+      "Oui",
+      "Non"
+    ],
+    "section": "Confidentialité"
+  }
+]

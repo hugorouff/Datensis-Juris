@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+
+{% macro th(label, field, sort, dir, q) %}
+    {% set next = (sort == field and dir == 'asc') ? 'desc' : 'asc' %}
+    <th>
+        <a class="sort" href="{{ path('app_dossier_index', {q: q, sort: field, dir: next}) }}">
+            {{ label }} <span class="sort-mark">{{ sort == field ? (dir == 'asc' ? '▲' : '▼') : '↕' }}</span>
+        </a>
+    </th>
+{% endmacro %}
+{% import _self as m %}
+
+{% block heading %}Portefeuille{% endblock %}
+{% block actions %}
+    <a class="btn" href="{{ path('app_dossier_export') }}" data-turbo="false">Télécharger</a>
+    <a class="btn btn-primary" href="{{ path('app_dossier_new') }}">Nouveau dossier</a>
+{% endblock %}
+
+{% block body %}
+<form class="searchbar" method="get" action="{{ path('app_dossier_index') }}">
+    {{ i.icon('search') }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Identifiant, SIREN, raison sociale, etc.">
+</form>
+
+<section class="card card-flush">
+    <table class="table table-rows">
+        <thead>
+        <tr>
+            {{ m.th('Raison sociale', 'raisonSociale', sort, dir, q) }}
+            {{ m.th('SIREN', 'siren', sort, dir, q) }}
+            {{ m.th('Mis à jour', 'updatedAt', sort, dir, q) }}
+            <th>Collaborateurs</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for d in dossiers %}
+            <tr>
+                <td><a class="row-link" href="{{ path('app_dossier_show', {id: d.id}) }}">{{ d.raisonSociale }}</a></td>
+                <td>{{ d.sirenFormate }}</td>
+                <td>{{ d.updatedAt|time_ago }}</td>
+                <td>
+                    {% for u in d.collaborateurs %}<span class="avatar" title="{{ u.nom }}">{{ u.initiales }}</span>{% endfor %}
+                </td>
+                <td class="td-actions">
+                    <a class="icon-btn" href="{{ path('app_dossier_show', {id: d.id}) }}" title="Ouvrir le dossier">{{ i.icon('eye') }}</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty">{{ q ? 'Aucun dossier ne correspond à « ' ~ q ~ ' ».' : 'Aucun dossier. Cliquez sur « Nouveau dossier » pour commencer.' }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% if pages > 1 %}
+<nav class="pager">
+    {% if page > 1 %}<a class="btn btn-sm" href="{{ path('app_dossier_index', {q: q, sort: sort, dir: dir, page: page - 1}) }}">Précédent</a>{% endif %}
+    <span class="muted">Page {{ page }} sur {{ pages }} – {{ total }} dossiers</span>
+    {% if page < pages %}<a class="btn btn-sm" href="{{ path('app_dossier_index', {q: q, sort: sort, dir: dir, page: page + 1}) }}">Suivant</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

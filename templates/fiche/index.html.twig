@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% block title %}{{ type.pluriel }}{% endblock %}
+{% block heading %}{{ type.pluriel }}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{{ path('app_fiche_new', {slug: slug}) }}">Nouvelle fiche</a>{% endblock %}
+
+{% block body %}
+<form class="searchbar" method="get" action="{{ path('app_fiche_index', {slug: slug}) }}">
+    {{ i.icon('search') }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher…">
+</form>
+
+<section class="card card-flush">
+    <table class="table table-rows">
+        <thead><tr><th>Nom</th>{% for label in colonnes %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+        <tbody>
+        {% for f in fiches %}
+            <tr>
+                <td><a class="row-link" href="{{ path('app_fiche_edit', {slug: slug, id: f.id}) }}">{{ f.libelle }}</a></td>
+                {% for col, label in colonnes %}<td>{{ f.donnees[col]|default('') }}</td>{% endfor %}
+                <td class="td-actions"><a class="icon-btn" href="{{ path('app_fiche_edit', {slug: slug, id: f.id}) }}" title="Ouvrir">{{ i.icon('eye') }}</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="{{ colonnes|length + 2 }}" class="empty">Aucune fiche{{ q ? ' pour « ' ~ q ~ ' »' }}.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

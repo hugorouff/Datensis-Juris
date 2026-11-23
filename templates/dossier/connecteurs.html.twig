@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connecteurs – {{ dossier.raisonSociale }}{% endblock %}
+{% block head %}{% include 'dossier/_head.html.twig' %}{% endblock %}
+{% block actions %}
+    <a class="btn" href="{{ path('app_dossier_permanent', {id: dossier.id}) }}">Dossier permanent</a>
+    <a class="btn btn-primary" href="{{ path('app_mission_new', {id: dossier.id}) }}">Nouvelle mission</a>
+{% endblock %}
+{% block body %}
+{% include 'dossier/_tabs.html.twig' with {actif: 'connecteurs'} %}
+<section class="card">
+    <p class="empty">Aucun connecteur pour l’instant.</p>
+    <p class="muted">Cet onglet accueillera les liaisons propres à ce dossier : récupération des données depuis votre logiciel comptable, envoi des actes à un prestataire de signature électronique, interrogation du greffe…</p>
+</section>
+{% endblock %}

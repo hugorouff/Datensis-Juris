@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ document.titre }}</title>
+    <style>
+        @page { margin: 2.2cm 2cm 2.4cm 2cm; }
+        body { font-family: 'DejaVu Serif', serif; font-size: 10.5pt; line-height: 1.55; color: #111; }
+        h1 { font-size: 13pt; text-align: center; margin: 26px 0 22px; }
+        h2 { font-size: 11pt; margin: 20px 0 6px; }
+        h3 { font-size: 10.5pt; margin: 14px 0 4px; }
+        p { margin: 0 0 8px; text-align: justify; }
+        ul, ol { margin: 0 0 8px 18px; }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid #777; padding: 4px 6px; }
+        .center { text-align: center; }
+        .signature { margin-top: 56px; text-align: right; }
+        .signature p { text-align: right; }
+    
+.pdf-answer-table { margin:0; table-layout:fixed; font-size:9pt; }
+.pdf-answer-table th { width:52%; font-weight:normal; background:#f2f5ef; color:#506b60; }
+.pdf-answer-table td,.pdf-answer-table th { border:0; border-bottom:1px solid #e0e6dc; padding:8px 10px; text-align:left; overflow-wrap:break-word; }
+.pdf-answer-table td.pdf-numeric,.pdf-data-table td.pdf-numeric { text-align:right; font-variant-numeric:tabular-nums; }
+.pdf-numeric { white-space:nowrap; text-align:right; font-family:"DejaVu Sans",sans-serif; }
+.pdf-absent { color:#819487; font-style:italic; font-size:8pt; }
+.pdf-record-title { font: bold 9pt 'DejaVu Sans'; color:#19675d; background:#edf3e9; padding:7px 10px; margin:16px 0 0; }
+.pdf-answer-text { border-left:2px solid #bfd3c5; padding-left:12px; margin-bottom:14px; }
+.pdf-data-table { table-layout:fixed; font-size:8pt; }
+.pdf-data-table td,.pdf-data-table th { overflow-wrap:break-word; }
+.cabinet-logo {max-width:90px;max-height:48px;} header:has(.cabinet-logo) .brand {display:none;}
+</style>
+</head>
+<body>
+{% if cabinet.logo|default(null) %}<img class="cabinet-logo" src="{{ cabinet.logo }}" alt="Logo">{% endif %}
+{% if cabinet.entete|default('') %}<p class="cabinet-entete">{{ cabinet.entete|nl2br }}</p>{% endif %}
+{{ document.contenu|raw }}
+{% if cabinet.pied|default('') %}<p class="cabinet-pied">{{ cabinet.pied|nl2br }}</p>{% endif %}
+</body>
+</html>

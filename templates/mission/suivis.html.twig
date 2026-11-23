@@ -1,0 +1,50 @@
+{% extends 'mission/base.html.twig' %}
+{% block tab %}
+<section class="card">
+    <div class="card-head"><h2>{{ {signatures: 'Signatures', formalites: 'Formalités', archivage: 'Archivage'}[onglet] }} <span class="count">{{ suivis|length }}</span></h2></div>
+    <p class="muted">{{ type.aide }}</p>
+
+    {% if suivis is empty %}
+        <p class="empty">Rien pour le moment.</p>
+    {% else %}
+    <table class="table">
+        <thead><tr><th>{{ type.value == 'archive' ? 'Fichier' : 'Libellé' }}</th><th>Statut</th>{% if type.value != 'archive' %}<th>Échéance</th>{% endif %}<th>Ajouté</th><th></th></tr></thead>
+        <tbody>
+        {% for s in suivis %}
+            <tr>
+                <td>
+                    {% if s.fichier %}<a href="{{ path('app_suivi_download', {id: s.id}) }}" data-turbo="false">{{ s.libelle }}</a>{% else %}{{ s.libelle }}{% endif %}
+                    {% if s.notes %}<div class="muted small">{{ s.notes }}</div>{% endif %}
+                </td>
+                <td>
+                    {% if type.value == 'archive' %}
+                        <span class="badge badge-green">{{ s.statutLibelle }}</span>
+                    {% else %}
+                        <form method="post" action="{{ path('app_suivi_statut', {id: s.id}) }}" class="inline-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token('suivi-' ~ s.id) }}">
+                            <select name="statut" onchange="this.form.requestSubmit()" aria-label="Statut">
+                                {% for valeur, libelle in type.statuts %}<option value="{{ valeur }}" {{ valeur == s.statut ? 'selected' }}>{{ libelle }}</option>{% endfor %}
+                            </select>
+                        </form>
+                    {% endif %}
+                </td>
+                {% if type.value != 'archive' %}<td>{{ s.echeance ? s.echeance|date('d/m/Y') : '—' }}</td>{% endif %}
+                <td class="muted small">{{ s.createdAt|time_ago }}</td>
+                <td class="td-actions">
+                    <form method="post" action="{{ path('app_suivi_delete', {id: s.id}) }}" data-turbo-confirm="Supprimer cette ligne ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('suivi-' ~ s.id) }}">
+                        <button class="btn btn-sm btn-ghost-danger" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</section>
+
+<section class="card form-card">
+    <h2 class="form-title">Ajouter</h2>
+    {{ form(form) }}
+</section>
+{% endblock %}

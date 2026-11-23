@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block heading %}{{ titre }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_clause_index') }}">Retour au clausier</a>{% endblock %}
+{% block body %}
+<section class="card form-card">{{ form(form) }}</section>
+{% if clause.id %}
+<form class="danger-zone" method="post" action="{{ path('app_clause_delete', {id: clause.id}) }}" data-turbo-confirm="Supprimer cette clause ? Les modèles qui l’utilisent afficheront un vide.">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete-clause-' ~ clause.id) }}">
+    <button class="btn btn-ghost-danger" type="submit">Supprimer cette clause</button>
+</form>
+{% endif %}
+{% endblock %}

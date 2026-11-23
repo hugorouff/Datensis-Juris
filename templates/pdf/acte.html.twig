@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ acte.titre }}</title>
+    <style>
+        @page { margin: 2.2cm 2cm 2.4cm 2cm; }
+        body { font-family: 'DejaVu Serif', serif; font-size: 10.5pt; line-height: 1.55; color: #111; }
+        h1 { font-size: 13pt; text-align: center; margin: 26px 0 22px; }
+        h2 { font-size: 11pt; margin: 20px 0 6px; }
+        p { margin: 0 0 8px; text-align: justify; }
+        .center { text-align: center; }
+        .signature { margin-top: 56px; text-align: right; }
+        .signature p { text-align: right; }
+    </style>
+</head>
+<body>
+{{ corps|raw }}
+</body>
+</html>

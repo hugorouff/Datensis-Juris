@@ -1,0 +1,23 @@
+<h1>PROJET DE PROCÈS-VERBAL — APPROBATION DES COMPTES</h1>
+<p><strong>Document de travail à relire et compléter par le cabinet avant signature.</strong> Ce projet ne constate pas, à lui seul, la tenue d’une assemblée ou l’adoption d’une résolution.</p>
+<h2>Identité de la société</h2>
+<p>{{ d.denomination }}, {{ d.forme }}, au capital de {{ d.capital|number_format(2, ',', ' ') }} €, dont le siège est situé {{ d.adresse }}, {{ d.complement_adresse }} {{ d.code_postal }} {{ d.ville }} {{ d.cedex }}, {{ d.pays }}, immatriculée au RCS de {{ d.greffe }} sous le numéro {{ d.siren }}.</p>
+<h2>Organisation prévue</h2>
+<p>Date : {{ d.date_ag|date('d/m/Y') }}, à {{ d.heure_ag }}. Lieu : {{ d.lieu|default('à préciser') }}. Réunion réelle déclarée : {{ d.reunion_reelle }}. Présidence : {{ d.presidence_ag|default('à préciser') }}.</p>
+<p>Convocations : {{ d.date_convocation|default('à préciser') }}. Modalités : {{ d.modalites_convocation|default('à préciser')|nl2br }}</p>
+<h2>Associés et participation</h2>
+<table><tr><th>Associé</th><th>Titres</th><th>Représentant</th></tr>{% for a in d.participations %}<tr><td>{{ a.identite }}</td><td>{{ a.titres }}</td><td>{{ a.representant|default('—') }}</td></tr>{% endfor %}</table>
+<p>Les présences, représentations, droits de vote et règles de majorité doivent être contrôlés d’après les statuts et les justificatifs de séance.</p>
+<h2>Comptes soumis à approbation</h2>
+<p>Exercice clos le {{ d.exercice_clos|date('d/m/Y') }}. Total du bilan confirmé : {{ d.total_bilan|number_format(2, ',', ' ') }} €. Résultat net : {{ d.resultat|number_format(2, ',', ' ') }} €. Capitaux propres : {{ d.capitaux_propres|default('non renseignés') }} €. Chiffre d’affaires : {{ d.chiffre_affaires|default('non renseigné') }} €.</p>
+<h2>Ordre des décisions et projet de votes</h2>
+{% for decision in d.decisions %}<h3>{{ decision.ordre }}. {{ decision.intitule }}</h3><p>{{ decision.texte|default('Texte à compléter par le cabinet.')|nl2br }}</p><p>État déclaré : {{ decision.vote|default('À statuer') }}.</p>{% endfor %}
+<h2>Projet d’affectation</h2>
+<ul><li>Réserve légale : {{ d.reserve_legale|default(0)|number_format(2, ',', ' ') }} €.</li><li>Autres réserves : {{ d.affectation_reserves|default(0)|number_format(2, ',', ' ') }} €.</li><li>Réserves contractuelles : {{ d.reserve_statutaire|default(0)|number_format(2, ',', ' ') }} €.</li><li>Réserves réglementées : {{ d.reserve_reglementee|default(0)|number_format(2, ',', ' ') }} €.</li><li>Report à nouveau : {{ d.affectation_report|default(0)|number_format(2, ',', ' ') }} €.</li><li>Dividendes bruts : {{ d.dividendes|default(0)|number_format(2, ',', ' ') }} €.</li></ul>
+<p>Prélèvement sur réserves : {{ d.prelevement_reserves|default(0)|number_format(2, ',', ' ') }} €. Répartition des dividendes : {{ d.repartition_dividendes|default('sans objet ou à préciser')|nl2br }}.</p>
+<h2>Gérance, activité et conventions</h2>
+<p>Rapport de gestion demandé : {{ d.rapport_gestion }}. Quitus demandé : {{ d.quitus }}. Holding : {{ d.holding }}.</p>
+<p>{{ d.activite_exercice|default('Activité : à compléter si nécessaire.')|nl2br }}</p>
+<p>Les conventions et rémunérations figurent dans les annexes de travail correspondantes.</p>
+<p>Observations du cabinet : {{ d.notes_validation|default('—')|nl2br }}</p>
+<div class="signature"><p>Signatures après vérification et validation des décisions.</p>{% for s in d.signataires %}<p>{{ s.nom }} — {{ s.qualite }}</p>{% endfor %}</div>

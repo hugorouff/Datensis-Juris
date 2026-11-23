@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modèles de missions et de documents{% endblock %}
+{% block heading %}Modèles de missions et de documents{% endblock %}
+{% block body %}
+<section class="card card-flush">
+    <div class="card-head card-head-pad">
+        <h2>Types de mission</h2>
+        <a class="btn btn-sm btn-primary" href="{{ path('app_modele_mission_new') }}">Nouveau type de mission</a>
+    </div>
+    <table class="table table-rows">
+        <thead><tr><th>Mission</th><th>Catégorie</th><th>Champs</th><th>Documents</th><th>État</th><th></th></tr></thead>
+        <tbody>
+        {% for m in missions %}
+            <tr>
+                <td>{{ m.nom }}</td>
+                <td>{{ m.categorie.label }}</td>
+                <td>{{ m.questionnaire|length }}</td>
+                <td>{{ m.documents|length }}</td>
+                <td><span class="badge {{ m.actif ? 'badge-green' : 'badge-gray' }}">{{ m.actif ? 'Actif' : 'Inactif' }}</span></td>
+                <td class="td-actions"><a class="btn btn-sm" href="{{ path('app_modele_mission_edit', {id: m.id}) }}">Modifier</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="empty">Aucun type de mission.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="card card-flush">
+    <div class="card-head card-head-pad">
+        <h2>Modèles de documents</h2>
+        <a class="btn btn-sm btn-primary" href="{{ path('app_modele_doc_new') }}">Nouveau modèle de document</a>
+    </div>
+    <table class="table table-rows">
+        <thead><tr><th>Document</th><th>Code</th><th>État</th><th></th></tr></thead>
+        <tbody>
+        {% for d in documents %}
+            <tr>
+                <td>{{ d.titre }}</td>
+                <td><code>{{ d.code }}</code></td>
+                <td><span class="badge {{ d.actif ? 'badge-green' : 'badge-gray' }}">{{ d.actif ? 'Actif' : 'Inactif' }}</span></td>
+                <td class="td-actions"><a class="btn btn-sm" href="{{ path('app_modele_doc_edit', {id: d.id}) }}">Modifier</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="empty">Aucun modèle de document.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Points d’attention{% endblock %}
+{% block heading %}Points d’attention{% endblock %}
+{% block body %}
+<section class="card">
+    {% if alertes is empty %}
+        <p class="empty">Rien à signaler : tous vos dossiers sont à jour.</p>
+    {% else %}
+        <table class="table">
+            <thead><tr><th>Dossier</th><th>Point d’attention</th></tr></thead>
+            <tbody>
+            {% for a in alertes %}
+                <tr>
+                    <td><a href="{{ path('app_dossier_show', {id: a.dossier.id}) }}">{{ a.dossier.raisonSociale }}</a></td>
+                    <td><span class="dot dot-{{ a.niveau }}"></span>{{ a.message }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+{% endblock %}

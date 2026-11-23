@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ fiche ? fiche.libelle : 'Nouvelle fiche' }}{% endblock %}
+{% block head %}
+<nav class="crumbs">
+    <a href="{{ path('app_fiche_index', {slug: slug}) }}">{{ type.pluriel }}</a><span>›</span>
+    <strong>{{ fiche ? fiche.libelle : 'Nouvelle fiche' }}</strong>
+</nav>
+{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_fiche_index', {slug: slug}) }}">Retour à la liste</a>{% endblock %}
+{% block body %}
+<section class="card form-card">{{ form(form) }}</section>
+
+{% if fiche %}
+<form class="danger-zone" method="post" action="{{ path('app_fiche_delete', {slug: slug, id: fiche.id}) }}" data-turbo-confirm="Supprimer cette fiche ?">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete-fiche-' ~ fiche.id) }}">
+    <button class="btn btn-ghost-danger" type="submit">Supprimer cette fiche</button>
+</form>
+{% endif %}
+{% endblock %}

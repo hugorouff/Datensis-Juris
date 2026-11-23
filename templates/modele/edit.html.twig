@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block heading %}{{ titre }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_modele_index') }}">Retour aux modèles</a>{% endblock %}
+{% block body %}
+<section class="card form-card">
+    <p class="muted">
+        Dans le texte, écrivez du HTML simple (<code>&lt;h2&gt;</code>, <code>&lt;p&gt;</code>) et des variables Twig :
+        <code>{% verbatim %}{{ dossier.raison_sociale }}{% endverbatim %}</code>,
+        <code>{% verbatim %}{{ d.date_ag|date('d/m/Y') }}{% endverbatim %}</code>,
+        <code>{% verbatim %}{% if d.resultat >= 0 %}…{% endif %}{% endverbatim %}</code>.
+        Variables du dossier : raison_sociale, forme_juridique, siren, capital, adresse, code_postal, ville, representant_legal, date_cloture.
+    </p>
+    {{ form(form) }}
+</section>
+{% endblock %}

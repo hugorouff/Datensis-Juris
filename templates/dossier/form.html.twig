@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ dossier ? 'Modifier ' ~ dossier.raisonSociale : 'Nouveau dossier' }}{% endblock %}
+{% block head %}{% include 'dossier/_head.html.twig' %}{% endblock %}
+{% block actions %}
+    {% if dossier %}
+        <a class="btn" href="{{ path('app_dossier_permanent', {id: dossier.id}) }}">Dossier permanent</a>
+        <a class="btn btn-primary" href="{{ path('app_mission_new', {id: dossier.id}) }}">Nouvelle mission</a>
+    {% else %}
+        <a class="btn" href="{{ path('app_dossier_index') }}">Annuler</a>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+{% if dossier %}{% include 'dossier/_tabs.html.twig' with {actif: 'edit'} %}{% endif %}
+
+<section class="card form-card">
+    <h2 class="form-title">{{ dossier ? 'Informations du dossier' : 'Nouveau dossier' }}</h2>
+    {{ form(form) }}
+</section>
+
+{% if dossier %}
+<form class="danger-zone" method="post" action="{{ path('app_dossier_delete', {id: dossier.id}) }}" data-turbo-confirm="Supprimer définitivement ce dossier, ses missions et ses documents ?">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete-dossier-' ~ dossier.id) }}">
+    <button class="btn btn-ghost-danger" type="submit">Supprimer ce dossier</button>
+</form>
+{% endif %}
+{% endblock %}

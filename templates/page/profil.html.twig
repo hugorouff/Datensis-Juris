@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil client{% endblock %}
+{% block heading %}Profil client{% endblock %}
+{% block body %}
+<p class="muted profil-intro">Les coordonnées du cabinet, votre équipe et les préférences générales, au même endroit.</p>
+<nav class="profil-reperes" aria-label="Rubriques du profil"><a href="#coordonnees">Coordonnées</a>{% if utilisateurForm %}<a href="#equipe">Utilisateurs</a>{% endif %}<a href="#preferences">Préférences générales</a></nav>
+<div class="profil-layout">
+    <section id="coordonnees" class="card profil-section">
+        <span class="eyebrow">LE CABINET</span><h2>Coordonnées du client</h2>
+        {% if profilForm %}<div class="form-card">{{ form(profilForm) }}</div>
+        {% else %}<dl class="defs">{% for cle,libelle in {cabinet:'Nom du cabinet',adresse:'Adresse',email:'Adresse mail',telephone:'Téléphone'} %}<div><dt>{{ libelle }}</dt><dd>{{ profil[cle]|default('Non renseigné')|nl2br }}</dd></div>{% endfor %}</dl>{% endif %}
+    </section>
+    <section id="preferences" class="card profil-section profil-preferences">
+        <span class="eyebrow">PERSONNALISATION</span><h2>Préférences générales</h2><p class="muted">Ces textes sont repris dans les documents PDF générés.</p>
+        {% if preferencesForm %}{% include 'page/_preferences.html.twig' %}
+        {% else %}<dl class="defs"><div><dt>Format Word</dt><dd>{{ preferences.word ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Format HTML</dt><dd>{{ preferences.html ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Présentation</dt><dd>{{ preferences.presentation }}</dd></div><div><dt>En-tête</dt><dd>{{ preferences.entete|default('Non renseigné')|nl2br }}</dd></div><div><dt>Pied de page</dt><dd>{{ preferences.pied|default('Non renseigné')|nl2br }}</dd></div></dl>{% endif %}
+    </section>
+    {% if utilisateurForm %}<section id="equipe" class="card profil-section profil-equipe">
+        <span class="eyebrow">LES ACCÈS</span><h2>Utilisateurs du cabinet</h2>
+        <div class="profil-users-grid"><div class="profil-users-list"><table class="table table-rows"><thead><tr><th>Utilisateur</th><th>Adresse mail</th><th>Droits</th><th></th></tr></thead><tbody>
+        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ 'ROLE_ADMIN' in u.roles ? 'Administrateur' : 'Collaborateur' }}</span></td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
+        </tbody></table></div><div class="form-card profil-user-form">
+            <h3>{{ edition ? 'Modifier l’utilisateur' : 'Créer un utilisateur' }}</h3>
+            {% if edition %}<a class="btn btn-sm" href="{{ path('app_profil') }}#equipe">Créer un autre utilisateur</a>{% endif %}
+            {{ form_start(utilisateurForm) }}{{ form_row(utilisateurForm.nom) }}{{ form_row(utilisateurForm.email) }}{{ form_row(utilisateurForm.roles) }}{{ form_row(utilisateurForm.plainPassword) }}{{ form_row(utilisateurForm.save,{label:edition ? 'Enregistrer l’utilisateur' : 'Créer l’utilisateur'}) }}{{ form_end(utilisateurForm) }}
+        </div></div>
+    </section>{% endif %}
+</div>
+{% if not profilForm %}<p class="muted">Un administrateur du cabinet peut modifier ces informations et gérer les utilisateurs.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block heading %}Tableau de bord{% endblock %}
+
+{% block body %}
+<div class="stats">
+    <a class="stat" href="{{ path('app_dossier_index') }}"><strong>{{ nbDossiers }}</strong><span>dossiers</span></a>
+    <div class="stat {{ nbACompleter > 0 ? 'stat-warning' }}"><strong>{{ nbACompleter }}</strong><span>missions à compléter</span></div>
+    <div class="stat"><strong>{{ nbEnCours }}</strong><span>missions en cours</span></div>
+    <div class="stat {{ nbRetard > 0 ? 'stat-danger' }}"><strong>{{ nbRetard }}</strong><span>missions en retard</span></div>
+    <div class="stat"><strong>{{ nbDocuments }}</strong><span>documents générés</span></div>
+</div>
+
+<section class="card card-flush">
+    <div class="card-head card-head-pad"><h2>Dernières missions</h2></div>
+    {% include 'dashboard/_missions.html.twig' with {missions: dernieres} %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ modele.titre }}{% endblock %}
+{% block heading %}{{ modele.titre }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_acte_choisir', {id: dossier.id}) }}">Changer de modèle</a>{% endblock %}
+{% block body %}
+<section class="card form-card">
+    <p class="muted">Dossier : <strong>{{ dossier.raisonSociale }}</strong>. Les informations de la société (capital, siège, représentant…) sont reprises automatiquement.</p>
+    {{ form(form) }}
+</section>
+{% endblock %}

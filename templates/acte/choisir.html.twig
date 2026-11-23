@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouvel acte{% endblock %}
+{% block heading %}Nouvel acte – {{ dossier.raisonSociale }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_dossier_show', {id: dossier.id}) }}">Annuler</a>{% endblock %}
+{% block body %}
+<section class="card">
+    <div class="card-head"><h2>Choisissez un modèle</h2></div>
+    {% if modeles is empty %}
+        <p class="empty">Aucun modèle actif. {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('app_modele_new') }}">Créer un modèle</a>{% endif %}</p>
+    {% else %}
+        <ul class="choices">
+            {% for m in modeles %}
+                <li>
+                    <a href="{{ path('app_acte_new', {id: dossier.id, code: m.code}) }}">
+                        <strong>{{ m.titre }}</strong>
+                        {% if m.description %}<span class="muted">{{ m.description }}</span>{% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}

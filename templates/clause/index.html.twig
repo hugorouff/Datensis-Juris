@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% block title %}Clausier{% endblock %}
+{% block heading %}Clausier{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{{ path('app_clause_new') }}">Nouvelle clause</a>{% endblock %}
+{% block body %}
+<form class="searchbar" method="get" action="{{ path('app_clause_index') }}">
+    {{ i.icon('search') }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher une clause…">
+</form>
+<section class="card card-flush">
+    <table class="table table-rows">
+        <thead><tr><th>Clause</th><th>Catégorie</th><th>Utilisation dans un modèle</th><th></th></tr></thead>
+        <tbody>
+        {% for c in clauses %}
+            <tr>
+                <td><a class="row-link" href="{{ path('app_clause_edit', {id: c.id}) }}">{{ c.titre }}</a></td>
+                <td>{{ c.categorie }}</td>
+                <td><code>{% verbatim %}{{ clauses.{% endverbatim %}{{ c.code }}{% verbatim %} }}{% endverbatim %}</code></td>
+                <td class="td-actions"><a class="icon-btn" href="{{ path('app_clause_edit', {id: c.id}) }}" title="Ouvrir">{{ i.icon('eye') }}</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="empty">Aucune clause.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

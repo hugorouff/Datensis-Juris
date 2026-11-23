@@ -1,0 +1,1609 @@
+[
+  {
+    "title": "Thématiques",
+    "verified": true,
+    "help": "Préparez les statuts, le Kbis, les comptes annuels, les FEC N et N−1 et les contrats importants. Les décisions complémentaires doivent être rédigées et contrôlées par le cabinet.",
+    "fields": [
+      {
+        "name": "theme_principal",
+        "label": "Thématique de la mission",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Approbation des comptes annuels"
+        ],
+        "section": "Thématiques"
+      },
+      {
+        "name": "themes_complementaires",
+        "label": "Autres décisions à inscrire à l’ordre du jour",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Exercices fiscaux",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "nombre_exercices",
+        "label": "Nombre d’exercices réellement clôturés",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Exactement 1 exercice",
+          "Exactement 2 exercices",
+          "Exactement 3 exercices",
+          "4 exercices ou plus"
+        ],
+        "section": "Exercices fiscaux"
+      },
+      {
+        "name": "exercice_clos",
+        "label": "Clôture de l’exercice N",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "cloture_n1",
+        "label": "Clôture N−1",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "cloture_n2",
+        "label": "Clôture N−2",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "cloture_n3",
+        "label": "Clôture N−3",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "date_ouverture",
+        "label": "Date d’ouverture de l’exercice",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "L'entreprise (1)",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "forme",
+        "label": "Forme juridique",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "SCI",
+          "SAS",
+          "SASU",
+          "SARL",
+          "EURL",
+          "Société civile"
+        ],
+        "section": "L'entreprise (1)"
+      },
+      {
+        "name": "siren",
+        "label": "Numéro SIREN",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "denomination",
+        "label": "Dénomination sociale",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "capital_variable",
+        "label": "Capital variable ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "capital",
+        "label": "Capital social (€)",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "nombre_parts",
+        "label": "Nombre total de parts sociales",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "adresse",
+        "label": "Numéro et rue",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "complement_adresse",
+        "label": "Complément d’adresse",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "code_postal",
+        "label": "Code postal",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ville",
+        "label": "Ville",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "cedex",
+        "label": "Cedex",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "pays",
+        "label": "Pays",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "greffe",
+        "label": "Greffe du tribunal de commerce",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "immatriculation",
+        "label": "Date d’immatriculation",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "expiration",
+        "label": "Date d’expiration",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "impot_revenu",
+        "label": "Société soumise à l’impôt sur le revenu ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "L'entreprise (2)",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "procedure_judiciaire",
+        "label": "Procédure judiciaire en cours ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "section": "L'entreprise (2)"
+      },
+      {
+        "name": "details_procedure",
+        "label": "Précisions sur la procédure",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "liquidation_amiable",
+        "label": "Liquidation amiable ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "effectif",
+        "label": "Effectif moyen N",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "effectif_n1",
+        "label": "Effectif moyen N−1",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Associés",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "participations",
+        "label": "Associés et participations",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nature",
+            "label": "Nature",
+            "type": "choice",
+            "required": true,
+            "choices": [
+              "Personne physique",
+              "Personne morale"
+            ]
+          },
+          {
+            "name": "identite",
+            "label": "Nom complet / raison sociale",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "siren",
+            "label": "SIREN de la personne morale",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "adresse",
+            "label": "Adresse principale / siège",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "representant",
+            "label": "Représentant de la personne morale",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "fonction_representant",
+            "label": "Fonction du représentant",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "capital_personne_morale",
+            "label": "Capital de la personne morale (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "souscription_mode",
+            "label": "Première souscription",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "À l’immatriculation",
+              "Autre date"
+            ]
+          },
+          {
+            "name": "souscription_date",
+            "label": "Date de première souscription",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "demembrement",
+            "label": "Titres démembrés ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "titres",
+            "label": "Nombre total de titres détenus",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "nue_propriete",
+            "label": "Titres en nue-propriété",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "usufruit",
+            "label": "Titres en usufruit",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "voix",
+            "label": "Droits de vote",
+            "type": "number",
+            "required": false
+          }
+        ],
+        "section": "Associés"
+      }
+    ]
+  },
+  {
+    "title": "Dirigeants",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "mandats",
+        "label": "Dirigeants et mandats",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "identite",
+            "label": "Nom complet / raison sociale",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "adresse",
+            "label": "Adresse principale",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "fonction",
+            "label": "Fonction",
+            "type": "choice",
+            "required": true,
+            "choices": [
+              "Gérant",
+              "Cogérant",
+              "Président",
+              "Directeur général",
+              "Autre"
+            ]
+          },
+          {
+            "name": "nomination_mode",
+            "label": "Nomination",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "À l’immatriculation",
+              "Autre date"
+            ]
+          },
+          {
+            "name": "nomination_date",
+            "label": "Date de nomination",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "nomme_statuts",
+            "label": "Nommé dans les statuts ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "duree_illimitee",
+            "label": "Durée illimitée ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "fin_mandat",
+            "label": "Fin du mandat",
+            "type": "date",
+            "required": false
+          }
+        ],
+        "section": "Dirigeants"
+      }
+    ]
+  },
+  {
+    "title": "Commissaires aux comptes",
+    "verified": true,
+    "help": "La présence d’un titulaire est relevée sur la mission. Les détails de nomination sont proposés pour compléter le dossier si nécessaire.",
+    "fields": [
+      {
+        "name": "cac_titulaire",
+        "label": "Commissaire aux comptes titulaire nommé ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "section": "Commissaires aux comptes"
+      },
+      {
+        "name": "cac_identite",
+        "label": "Identité du titulaire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "cac_adresse",
+        "label": "Adresse du titulaire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "cac_nomination",
+        "label": "Date de nomination",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "cac_fin",
+        "label": "Fin de mandat",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "cac_suppleant",
+        "label": "Identité du suppléant",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Organisation de l’AG",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "reunion_reelle",
+        "label": "L’assemblée se tiendra-t-elle réellement ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "section": "Organisation de l’AG"
+      },
+      {
+        "name": "lieu",
+        "label": "Lieu de réunion",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "date_ag",
+        "label": "Date de l’assemblée",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "heure_ag",
+        "label": "Heure de l’assemblée",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "presidence_ag",
+        "label": "Président de séance",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "date_convocation",
+        "label": "Date des convocations",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "modalites_convocation",
+        "label": "Modalités de convocation et de représentation",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Bilan - FEC",
+    "verified": true,
+    "help": "Déposez les FEC N et N−1, la balance et les comptes dans Archivage. L’audit FEC existant est accessible dans Outils. Aucun montant manquant n’est inventé à partir des fichiers.",
+    "fields": [
+      {
+        "name": "balance_mode",
+        "label": "Traitement de la balance",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Conserver la balance",
+          "Modifier / importer la balance",
+          "Saisie manuelle"
+        ],
+        "section": "Bilan - FEC"
+      },
+      {
+        "name": "total_bilan",
+        "label": "Total du bilan confirmé (€)",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "total_actif",
+        "label": "Total de l’actif (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "total_passif",
+        "label": "Total du passif (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "resultat",
+        "label": "Résultat net (négatif si perte) (€)",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "capitaux_propres",
+        "label": "Capitaux propres (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "chiffre_affaires",
+        "label": "Chiffre d’affaires (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "autres_reserves_avant",
+        "label": "Autres réserves avant affectation (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "report_anterieur",
+        "label": "Report à nouveau antérieur (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserve_legale_avant",
+        "label": "Réserve légale existante (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "total_liasse",
+        "label": "Total de la liasse fiscale (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "salaires_resultat",
+        "label": "Salaires, cotisations et avantages au compte de résultat (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "salaires_paie",
+        "label": "Salaires, cotisations et avantages au journal de paie (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "provision_amendes",
+        "label": "Provision pour amendes et pénalités (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "valeur_ajoutee",
+        "label": "Valeur ajoutée (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "effectif_paie",
+        "label": "Effectif de la paie",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "observations_cadrage",
+        "label": "Justification des écarts et origine des données",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "salaires_seuls",
+        "label": "Salaires hors cotisations (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "cotisations_salariales",
+        "label": "Cotisations sociales (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "avantages",
+        "label": "Avantages (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "dettes",
+        "label": "Détail des dettes",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nom",
+            "label": "Libellé / tiers",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "montant",
+            "label": "Montant (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "beneficiaire",
+            "label": "Bénéficiaire",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": "creances",
+        "label": "Détail des créances",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nom",
+            "label": "Libellé / tiers",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "montant",
+            "label": "Montant (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "beneficiaire",
+            "label": "Bénéficiaire",
+            "type": "text",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Activité de l’entreprise",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "rapport_gestion",
+        "label": "Établir un rapport de gestion ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "section": "Activité de l’entreprise"
+      },
+      {
+        "name": "quitus",
+        "label": "Donner quitus à la gérance ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "holding",
+        "label": "Société holding ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "activite_exercice",
+        "label": "Activité et événements significatifs",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "evolution",
+        "label": "Évolution prévisible et perspectives",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "evenements_posterieurs",
+        "label": "Événements postérieurs à la clôture",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Appro. - Rémunérations",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "remunerations",
+        "label": "Rémunérations par dirigeant",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "dirigeant",
+            "label": "Dirigeant concerné",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "montant_n",
+            "label": "Rémunération N (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "montant_n1",
+            "label": "Rémunération N−1 (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "cotisations_obligatoires",
+            "label": "Cotisations obligatoires N (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "cotisations_facultatives",
+            "label": "Cotisations facultatives N (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "plafond_deductible",
+            "label": "Cotisations facultatives dans la limite du plafond déductible ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "avantages",
+            "label": "Autres avantages, nature et valorisation",
+            "type": "textarea",
+            "required": false
+          }
+        ],
+        "section": "Appro. - Rémunérations"
+      }
+    ]
+  },
+  {
+    "title": "Comptes courants",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "comptes_courants",
+        "label": "Comptes courants à analyser",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nom",
+            "label": "Libellé personnalisé",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "montant",
+            "label": "Montant du compte (€)",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "interets",
+            "label": "Rémunération du compte (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "identique_n1",
+            "label": "Même convention que N−1 ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "beneficiaire",
+            "label": "Personnes concernées",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "voix",
+            "label": "Nombre de voix concernées",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "sens",
+            "label": "Nature",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Dette de la société",
+              "Créance de la société"
+            ]
+          },
+          {
+            "name": "remuneration",
+            "label": "Qualification",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Non rémunéré",
+              "Rémunéré"
+            ]
+          }
+        ],
+        "section": "Comptes courants"
+      }
+    ]
+  },
+  {
+    "title": "Abandons de créances",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "abandons",
+        "label": "Abandons de créances",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "montant",
+            "label": "Montant (€)",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "identique_n1",
+            "label": "Même convention que N−1 ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "retour_fortune",
+            "label": "Clause de retour à meilleure fortune ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "dirigeants",
+            "label": "Dirigeants concernés",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "conditions",
+            "label": "Conditions complémentaires",
+            "type": "textarea",
+            "required": false
+          }
+        ],
+        "section": "Abandons de créances"
+      }
+    ]
+  },
+  {
+    "title": "Contrats de bail",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "baux",
+        "label": "Contrats de bail",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "libelle",
+            "label": "Libellé",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "montant_ht",
+            "label": "Facturation annuelle HT (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "societe_bailleur",
+            "label": "Société bailleur ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "identique_n1",
+            "label": "Même convention que N−1 ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "preneur",
+            "label": "Identité du preneur",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "commercial",
+            "label": "Bail commercial ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "effet",
+            "label": "Date d’effet",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "annees",
+            "label": "Durée en années",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "mois",
+            "label": "Durée complémentaire en mois",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "reglementee",
+            "label": "Convention réglementée ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          }
+        ],
+        "section": "Contrats de bail"
+      }
+    ]
+  },
+  {
+    "title": "Autres conventions",
+    "verified": true,
+    "help": "",
+    "fields": [
+      {
+        "name": "conventions",
+        "label": "Autres conventions",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "libelle",
+            "label": "Libellé",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "montant",
+            "label": "Montant comptabilisé sur l’exercice (€)",
+            "type": "number",
+            "required": false
+          },
+          {
+            "name": "identique_n1",
+            "label": "Même convention que N−1 ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "prestataire",
+            "label": "Société prestataire ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "avec_duree",
+            "label": "Contrat avec durée et date d’effet ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "effet",
+            "label": "Date d’effet",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "duree",
+            "label": "Durée du contrat",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "reglementee",
+            "label": "Convention réglementée ?",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Oui",
+              "Non"
+            ]
+          },
+          {
+            "name": "beneficiaires",
+            "label": "Personnes concernées",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "section": "Autres conventions"
+      }
+    ]
+  },
+  {
+    "title": "Affectation du résultat",
+    "verified": true,
+    "help": "Les montants restent un projet saisi par le cabinet. Aucune décision d’affectation n’est prise automatiquement.",
+    "fields": [
+      {
+        "name": "dotation_mode",
+        "label": "Dotation à la réserve légale",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Aucune dotation",
+          "Montant libre"
+        ],
+        "section": "Affectation du résultat",
+        "expanded": true
+      },
+      {
+        "name": "reserve_legale",
+        "label": "Dotation à la réserve légale (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "distribution",
+        "label": "Distribuer un dividende ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "expanded": true
+      },
+      {
+        "name": "dividendes",
+        "label": "Dividendes bruts (€)",
+        "type": "number",
+        "required": false,
+        "aide": "Montant brut TOTAL, y compris la part financée par les réserves. Celle-ci est détaillée séparément."
+      },
+      {
+        "name": "affectation_report",
+        "label": "Affectation au report à nouveau (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "affectation_reserves",
+        "label": "Affectation aux autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserve_statutaire",
+        "label": "Affectation aux réserves contractuelles (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserve_reglementee",
+        "label": "Affectation aux réserves réglementées (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "mouvement_reserves",
+        "label": "Mouvementer les autres réserves disponibles ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "expanded": true
+      },
+      {
+        "name": "prelevement_reserves",
+        "label": "Prélèvement sur les autres réserves (€)",
+        "type": "number",
+        "required": false,
+        "aide": "Ancienne saisie globale conservée. Utilisez la ventilation détaillée pour les nouveaux mouvements."
+      },
+      {
+        "name": "destination_prelevement",
+        "label": "Destination du prélèvement",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "date_paiement_dividendes",
+        "label": "Date prévue de versement des dividendes",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "taux_prelevement",
+        "label": "Taux d’hypothèse global (%)",
+        "type": "number",
+        "required": false,
+        "aide": "Si vide, une hypothèse générale peut être proposée pour un versement daté en 2025 ou 2026. Vérifiez la situation de chaque bénéficiaire."
+      },
+      {
+        "name": "plafond_tresorerie",
+        "label": "Plafond brut retenu après étude de trésorerie (€)",
+        "type": "number",
+        "required": false,
+        "aide": "À renseigner par le cabinet après examen du BFR et des engagements. Aucun plafond prudent n’est inventé."
+      },
+      {
+        "name": "reserves_vers_report",
+        "label": "Sur le report à nouveau — provenant des autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserves_vers_contractuelles",
+        "label": "Sur les réserves contractuelles — provenant des autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserves_vers_reglementees",
+        "label": "Sur les réserves réglementées — provenant des autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserves_vers_legale",
+        "label": "Sur la réserve légale — provenant des autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "reserves_vers_dividendes",
+        "label": "Vers les dividendes bruts déjà saisis — provenant des autres réserves (€)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "prelevement_report",
+        "label": "Part des dividendes financée par le report bénéficiaire antérieur (€)",
+        "type": "number",
+        "required": false,
+        "aide": "Incluse dans le dividende brut total. Le solde antérieur doit être renseigné et suffisant."
+      }
+    ]
+  },
+  {
+    "title": "Aff. du résultat - Récap.",
+    "verified": false,
+    "help": "Contrôlez la ventilation du résultat, les mouvements des réserves et la répartition entre associés avant de confirmer.",
+    "fields": [
+      {
+        "name": "repartition_dividendes",
+        "label": "Répartition entre les associés",
+        "type": "textarea",
+        "required": false,
+        "section": "Aff. du résultat - Récap."
+      },
+      {
+        "name": "affectation_confirmee",
+        "label": "Confirmer le projet d’affectation ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Appro. - Info. Fiscal",
+    "verified": false,
+    "help": "Saisie et suivi internes uniquement. Aucun taux fiscal n’est prérempli et aucune télédéclaration n’est envoyée.",
+    "fields": [
+      {
+        "name": "base_prelevement",
+        "label": "Base de prélèvement (€)",
+        "type": "number",
+        "required": false,
+        "section": "Appro. - Info. Fiscal"
+      },
+      {
+        "name": "regime_distribution",
+        "label": "Régime fiscal de la distribution",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "declarations_fiscales",
+        "label": "Déclarations à préparer et échéances",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "notes_fiscales",
+        "label": "Observations fiscales du cabinet",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "confidentialite_maximale",
+        "label": "Préparer la confidentialité maximale des comptes ?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "documents_anonymises",
+        "label": "Préparer les versions publiques anonymisées disponibles ?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Ordre des décisions",
+    "verified": false,
+    "help": "Classez les résolutions dans l’ordre retenu et renseignez les votes lorsqu’ils sont connus.",
+    "fields": [
+      {
+        "name": "decisions",
+        "label": "Résolutions dans l’ordre retenu",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "ordre",
+            "label": "Ordre",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "intitule",
+            "label": "Intitulé de la résolution",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "texte",
+            "label": "Texte complémentaire",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "name": "vote",
+            "label": "Résultat",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "À statuer",
+              "Adoptée",
+              "Rejetée",
+              "Ajournée"
+            ]
+          }
+        ],
+        "section": "Ordre des décisions"
+      },
+      {
+        "name": "pouvoirs_complement",
+        "label": "Délégation de pouvoirs complémentaire",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "name": "ordre_jour_complement",
+        "label": "Compléments à l’ordre du jour",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Documents externes",
+    "verified": false,
+    "help": "Les fichiers eux-mêmes sont déposés et téléchargés dans Archivage. Cette liste sert au contrôle des pièces.",
+    "fields": [
+      {
+        "name": "pieces_attendues",
+        "label": "Pièces attendues ou reçues",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nom",
+            "label": "Nom de la pièce",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "categorie",
+            "label": "Catégorie",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "Comptes annuels",
+              "FEC N",
+              "FEC N−1",
+              "Balance",
+              "Statuts",
+              "Kbis",
+              "Bail",
+              "Autre"
+            ]
+          },
+          {
+            "name": "statut",
+            "label": "État",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "À demander",
+              "Reçue",
+              "À contrôler",
+              "Contrôlée"
+            ]
+          },
+          {
+            "name": "notes",
+            "label": "Observations",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "section": "Documents externes"
+      },
+      {
+        "name": "mandataire_identite",
+        "label": "Identité du mandataire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mandataire_adresse",
+        "label": "Adresse du mandataire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mandataire_rcs",
+        "label": "Immatriculation du mandataire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mandataire_representant",
+        "label": "Représentant du mandataire",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mandataire_pouvoirs",
+        "label": "Étendue des pouvoirs",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Signature électronique",
+    "verified": false,
+    "help": "Préparation et suivi uniquement : aucun envoi ni signature électronique n’est réalisé automatiquement.",
+    "fields": [
+      {
+        "name": "signature_mode",
+        "label": "Mode de signature prévu",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          "Manuscrite",
+          "Électronique via un prestataire externe",
+          "À définir"
+        ],
+        "section": "Signature électronique"
+      },
+      {
+        "name": "signataires",
+        "label": "Signataires attendus",
+        "type": "lignes",
+        "required": false,
+        "colonnes": [
+          {
+            "name": "nom",
+            "label": "Nom",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "qualite",
+            "label": "Qualité",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "email",
+            "label": "Adresse mail",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "statut",
+            "label": "Suivi",
+            "type": "choice",
+            "required": false,
+            "choices": [
+              "À préparer",
+              "À envoyer",
+              "Envoyé",
+              "Signé",
+              "Refusé"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Validation",
+    "verified": false,
+    "help": "La génération produit des projets à relire. Elle ne signe, ne dépose et ne transmet aucun document.",
+    "fields": [
+      {
+        "name": "pieces_controlees",
+        "label": "Pièces et données vérifiées par le cabinet ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ],
+        "section": "Validation"
+      },
+      {
+        "name": "validation_dossier",
+        "label": "Valider le questionnaire pour générer les projets de documents ?",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "Oui",
+          "Non"
+        ]
+      },
+      {
+        "name": "notes_validation",
+        "label": "Observations de validation",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  }
+]

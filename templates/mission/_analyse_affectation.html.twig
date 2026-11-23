@@ -1,0 +1,30 @@
+{% macro euros(v) %}{% if v is null %}non renseigné{% else %}<span class="amount">{{ (v / 100)|number_format(2, ',', ' ') }} €</span>{% endif %}{% endmacro %}
+{% import _self as m %}
+{% if bloc == 'analyse' %}
+    <h4>Analyse des comptes annuels</h4>
+    {% if analyse.resultat is null %}<p>Renseignez le résultat de l’exercice pour démarrer l’analyse.</p>{% else %}<p>L’exercice présente {{ analyse.resultat >= 0 ? 'un bénéfice net' : 'une perte nette' }} de <strong>{{ m.euros(analyse.resultat|abs) }}</strong>.</p>{% endif %}
+    <p>Le compte « autres réserves » présente {% if analyse.autres_reserves is null %}un solde à renseigner{% else %}un solde {{ analyse.autres_reserves >= 0 ? 'créditeur' : 'débiteur' }} de <strong>{{ m.euros(analyse.autres_reserves|abs) }}</strong>{% endif %}.</p>
+    <p>Enveloppe arithmétique d’étude, avant vérifications juridiques et de trésorerie : <strong>{{ m.euros(analyse.enveloppe) }}</strong>.</p>
+    {% if analyse.report_anterieur is null %}<p class="muted">Le report à nouveau antérieur n’est pas renseigné : aucun montant de ce poste n’est ajouté ou déduit dans cette estimation.</p>{% endif %}
+{% elseif bloc == 'reserve' %}
+    {% if analyse.civile %}<p>Pour cette société civile, le mécanisme de réserve légale prévu pour les SARL et les sociétés par actions n’est pas appliqué automatiquement. Vérifiez néanmoins les statuts et les réserves qu’ils prévoient.</p>
+    {% elseif analyse.commerciale %}<p>Pour cette forme sociale, le contrôle indicatif de réserve légale tient compte de la règle de 5 % du bénéfice diminué des pertes antérieures, dans la limite du seuil de 10 % du capital.</p><p>Minimum indicatif selon les données disponibles : <strong>{{ m.euros(analyse.minimum_legal_indicatif) }}</strong>. Renseignez le capital, le report antérieur et la réserve légale existante pour le calculer.</p>
+    {% else %}<p>Vérifiez le régime de réserve applicable à la forme sociale et aux statuts.</p>{% endif %}
+    <p>Choisissez explicitement le mode de dotation. Aucun montant n’est affecté à votre place.</p>
+{% elseif bloc == 'distribution' %}
+    <p>Enveloppe brute théorique étudiée : <strong>{{ m.euros(analyse.enveloppe) }}</strong>.</p>
+    {% if analyse.taux is not null %}<p>À titre de simulation uniforme, avec un taux global de <strong>{{ (analyse.taux / 100)|number_format(2, ',', ' ') }} %</strong>, cette enveloppe correspondrait à <strong>{{ m.euros(analyse.net_enveloppe) }}</strong> nets.</p><p class="muted">{{ analyse.origine_taux }}.</p>
+    {% else %}<p>Renseignez une date de paiement ou un taux d’hypothèse pour afficher une estimation nette. Le taux de l’écran de référence n’est pas appliqué automatiquement à une autre année.</p>{% endif %}
+    {% if analyse.plafond_prudent is null %}<p>Aucun plafond prudent de distribution n’est proposé sans votre étude de trésorerie. Vous pouvez saisir le plafond retenu après examen du BFR et des engagements.</p>
+    {% else %}<p>Avec le plafond de trésorerie saisi, la limite d’étude est de <strong>{{ m.euros(analyse.plafond_prudent) }}</strong>{% if analyse.net_prudent is not null %}, soit <strong>{{ m.euros(analyse.net_prudent) }}</strong> nets dans la même hypothèse{% endif %}.</p>{% endif %}
+    <p class="muted">Cette estimation uniforme ne valide pas le traitement fiscal des associés, notamment des personnes morales, ni les cas sociaux ou fiscaux particuliers.</p>
+{% elseif bloc == 'reliquat' %}
+    <p>Écart d’affectation du résultat : <strong>{{ m.euros(analyse.ecart) }}</strong>.</p>
+    {% if analyse.ecart is null %}<p>Le résultat net doit être renseigné.</p>{% elseif analyse.ecart > 0 %}<p>Ventilez entièrement le reliquat entre le report à nouveau et les différentes réserves avant de continuer.</p>{% elseif analyse.ecart < 0 %}<p>Les affectations dépassent le résultat : corrigez les montants avant de continuer.</p>{% else %}<p>Le résultat est entièrement ventilé. Les autres contrôles restent à vérifier ci-dessous.</p>{% endif %}
+    <p>Part des dividendes financée par le résultat : {{ m.euros(analyse.dividendes_resultat) }}.</p>
+{% elseif bloc == 'mouvements' %}
+    <p>Autres réserves avant mouvement : <strong>{{ m.euros(analyse.autres_reserves) }}</strong>. Total prélevé / ventilé : <strong>{{ m.euros(analyse.prelevement) }}</strong>.</p>
+    <p>Autres réserves après l’ensemble des mouvements saisis : <strong>{{ m.euros(analyse.reserve_apres) }}</strong>. Report à nouveau après affectation : <strong>{{ m.euros(analyse.report_apres) }}</strong>.</p>
+    {% if analyse.erreurs %}<div class="affectation-errors" role="alert"><strong>Points à compléter ou corriger</strong><ul>{% for erreur in analyse.erreurs %}<li>{{ erreur }}</li>{% endfor %}</ul></div>{% else %}<p class="affectation-ok">Les contrôles arithmétiques de cette étape sont satisfaits.</p>{% endif %}
+    <p class="muted">{{ analyse.note }}</p>
+{% endif %}

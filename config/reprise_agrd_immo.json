@@ -1,0 +1,116 @@
+{
+  "theme_principal": "Approbation des comptes annuels",
+  "nombre_exercices": "4 exercices ou plus",
+  "exercice_clos": "2024-12-31",
+  "cloture_n1": "2023-12-31",
+  "cloture_n2": "2022-12-31",
+  "cloture_n3": "2021-12-31",
+  "forme": "SCI",
+  "siren": "884102872",
+  "denomination": "AGRD IMMO",
+  "capital_variable": "Non",
+  "capital": 1200,
+  "nombre_parts": 120,
+  "adresse": "19 RUE NATIONALE",
+  "code_postal": "37320",
+  "ville": "ESVRES",
+  "pays": "France",
+  "greffe": "TOURS",
+  "immatriculation": "2020-06-10",
+  "expiration": "2119-06-09",
+  "impot_revenu": "Non",
+  "procedure_judiciaire": "Non",
+  "liquidation_amiable": "Non",
+  "effectif": 0,
+  "effectif_n1": 0,
+  "cac_titulaire": "Non",
+  "reunion_reelle": "Non",
+  "date_ag": "2025-06-30",
+  "heure_ag": "14:00",
+  "rapport_gestion": "Non",
+  "quitus": "Non",
+  "holding": "Non",
+  "resultat": 3338.1,
+  "autres_reserves_avant": 7126.05,
+  "dotation_mode": "Aucune dotation",
+  "distribution": "Non",
+  "affectation_report": 0,
+  "affectation_reserves": 0,
+  "reserve_statutaire": 0,
+  "reserve_reglementee": 0,
+  "mouvement_reserves": "Non",
+  "participations": [
+    {
+      "nature": "Personne physique",
+      "identite": "Alice GEFFRAY",
+      "adresse": "37000 TOURS, FRANCE",
+      "souscription_mode": "À l’immatriculation",
+      "demembrement": "Non",
+      "titres": 2
+    },
+    {
+      "nature": "Personne physique",
+      "identite": "Richard DUTHEIL",
+      "adresse": "94 BIS RUE LAKANAL, 37000 TOURS, FRANCE",
+      "souscription_mode": "À l’immatriculation",
+      "demembrement": "Non",
+      "titres": 1
+    },
+    {
+      "nature": "Personne morale",
+      "identite": "SAS R2AL2E",
+      "adresse": "94 B RUE LAKANAL, 37000 TOURS, FRANCE",
+      "representant": "Alice GEFFRAY",
+      "fonction_representant": "Président",
+      "capital_personne_morale": 284202,
+      "souscription_mode": "Autre date",
+      "souscription_date": "2022-09-27",
+      "demembrement": "Non",
+      "titres": 117
+    }
+  ],
+  "mandats": [
+    {
+      "identite": "Alice GEFFRAY",
+      "adresse": "37000 TOURS, FRANCE",
+      "fonction": "Gérant",
+      "nomination_mode": "À l’immatriculation",
+      "nomme_statuts": "Oui",
+      "duree_illimitee": "Oui"
+    },
+    {
+      "identite": "Richard DUTHEIL"
+    }
+  ],
+  "remunerations": [
+    {
+      "dirigeant": "Alice GEFFRAY",
+      "montant_n": 0,
+      "montant_n1": 0,
+      "cotisations_obligatoires": 0,
+      "cotisations_facultatives": 0
+    }
+  ],
+  "comptes_courants": [
+    {
+      "nom": "C/C GEFFRAY ALICE",
+      "montant": 6588.17,
+      "interets": 0,
+      "identique_n1": "Oui",
+      "beneficiaire": "Alice GEFFRAY",
+      "voix": 2,
+      "remuneration": "Non rémunéré"
+    },
+    {
+      "nom": "C/C DUTHEIL RICHARD",
+      "montant": 12261.12,
+      "interets": 0,
+      "identique_n1": "Oui",
+      "beneficiaire": "Richard DUTHEIL",
+      "voix": 1,
+      "remuneration": "Non rémunéré"
+    }
+  ],
+  "_source": "Mission Juriactes ygxxryqv3l — relevé des seuls éléments visibles le 30/10/2026. Champs non observés laissés à compléter.",
+  "_etape": 0
+}

@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouvelle mission{% endblock %}
+{% block head %}
+<nav class="crumbs">
+    <a href="{{ path('app_dossier_index') }}">Missions et dossiers</a><span>›</span>
+    <a href="{{ path('app_dossier_show', {id: dossier.id}) }}">{{ dossier.raisonSociale }}</a><span>›</span>
+    <strong>Nouvelle mission</strong>
+</nav>
+{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_dossier_show', {id: dossier.id}) }}">Annuler</a>{% endblock %}
+{% block body %}
+<section class="card form-card">
+    <h2 class="form-title">Quelle mission souhaitez-vous créer ?</h2>
+    {{ form(form) }}
+</section>
+{% endblock %}

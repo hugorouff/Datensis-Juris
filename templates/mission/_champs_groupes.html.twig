@@ -1,0 +1,21 @@
+{% set groupes = {
+    'Identité de la société':['forme','denomination','siren','immatriculation','greffe','expiration'],
+    'Capital et droits sociaux':['capital_variable','capital','nombre_parts'],
+    'Siège social':['adresse','complement_adresse','code_postal','ville','cedex','pays'],
+    'Exercice de référence':['nombre_exercices','date_ouverture','exercice_clos','cloture_n1','cloture_n2','cloture_n3'],
+    'Situation financière':['balance_mode','total_bilan','total_actif','total_passif','resultat','capitaux_propres','chiffre_affaires','autres_reserves_avant','report_anterieur','reserve_legale_avant'],
+    'Rapprochement comptable et social':['total_liasse','salaires_resultat','salaires_paie','salaires_seuls','cotisations_salariales','avantages','provision_amendes','valeur_ajoutee','effectif_paie','observations_cadrage'],
+    'Créances et engagements':['dettes','creances'],
+    'Réunion et présidence':['reunion_reelle','lieu','date_ag','heure_ag','presidence_ag','president_assemblee','date_decision'],
+    'Convocation des associés':['date_convocation','modalites_convocation'],
+    'Cadre de l’activité':['rapport_gestion','quitus','holding','impot_revenu','procedure_judiciaire','details_procedure','liquidation_amiable','effectif','effectif_n1'],
+    'Bilan de l’exercice et perspectives':['activite_exercice','evolution','evenements_posterieurs'],
+    'Contrôle légal des comptes':['cac_titulaire','cac_identite','cac_adresse','cac_nomination','cac_fin','cac_suppleant']
+} %}
+{% set traites = [] %}
+{% for libelle, cles in groupes %}
+    {% set presents = cles|filter(cle => cle in noms) %}
+    {% if presents %}<fieldset class="question-group"><legend>{{ libelle }}</legend><div class="q-grid">{% for nom in presents %}{{ form_row(form[nom]) }}{% set traites = traites|merge([nom]) %}{% endfor %}</div></fieldset>{% endif %}
+{% endfor %}
+{% set restants = noms|filter(nom => nom not in traites) %}
+{% if restants %}<fieldset class="question-group"><legend>{{ traites ? 'Informations complémentaires' : titre }}</legend><div class="q-grid">{% for nom in restants %}{{ form_row(form[nom]) }}{% endfor %}</div></fieldset>{% endif %}

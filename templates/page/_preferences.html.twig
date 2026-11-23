@@ -1,0 +1,19 @@
+<div class="form-card preferences-form">{{ form_start(preferencesForm) }}{{ form_errors(preferencesForm) }}
+<nav class="profil-reperes" aria-label="Préférences"><a href="#pref-documents">Documents</a><a href="#pref-questionnaires">Questionnaires</a><a href="#pref-dossiers">Dossiers et fichiers</a></nav>
+<fieldset id="pref-documents" class="prefs-section"><legend>01 · Documents</legend>
+    <h3>Formats de sortie</h3><p class="muted">Le PDF est toujours disponible. Ces options déterminent les formats supplémentaires proposés et inclus dans les ZIP.</p>
+    <div class="prefs-grid">{{ form_row(preferencesForm.word) }}{{ form_row(preferencesForm.html) }}</div>
+    <h3>Présentation et logo</h3><div class="prefs-grid">{% for nom in ['presentation','police','taille','interligne','couleur','logo_fichier'] %}{{ form_row(preferencesForm[nom]) }}{% endfor %}</div>
+    {% if preferences.logo %}<img class="preferences-logo" src="{{ preferences.logo }}" alt="Logo enregistré du cabinet">{% endif %}{{ form_row(preferencesForm.supprimer_logo) }}
+    <p class="muted">Logo JPEG ou PNG, 800 × 800 pixels et 2 Mo maximum.</p>
+    <div class="prefs-grid">{{ form_row(preferencesForm.entete) }}{{ form_row(preferencesForm.pied) }}</div>
+    <p><a class="btn btn-sm" href="{{ path('app_preferences_apercu') }}" target="_blank" rel="noopener">Voir les réglages enregistrés en PDF</a></p>
+    <details class="prefs-numbering"><summary>Numérotation par document</summary><p class="muted">Seuls les modèles installés ou fournis dans ce projet sont proposés. Cocher un modèle ne crée pas de document supplémentaire.</p>{{ form_row(preferencesForm.numerotation) }}</details>
+    <h3>Feuilles de présence</h3><p class="muted">Ces options s’appliquent aux modèles de feuille de présence lorsqu’ils sont utilisés.</p><div class="prefs-grid">{{ form_row(preferencesForm.presence_format) }}{{ form_row(preferencesForm.presence_couverture) }}</div>
+</fieldset>
+<fieldset id="pref-questionnaires" class="prefs-section"><legend>02 · Questionnaires</legend><p class="muted">Les valeurs proposées préremplissent les réponses absentes. Une réponse déjà enregistrée reste prioritaire et peut être modifiée dans la mission.</p>
+<div class="prefs-grid">{{ form_row(preferencesForm.quitus_defaut) }}{{ form_row(preferencesForm.confidentialite_defaut) }}{{ form_row(preferencesForm.anonymisation_defaut) }}</div><p class="muted">Les options de confidentialité sont des choix de préparation, à confirmer dans le dossier ; aucun dépôt n’est effectué. Les versions publiques anonymisées dépendent des modèles disponibles.</p></fieldset>
+<fieldset id="pref-dossiers" class="prefs-section"><legend>03 · Dossiers et fichiers</legend><h3>Réponses à la création d’un dossier</h3><div class="prefs-grid">{{ form_row(preferencesForm.expert_defaut) }}{{ form_row(preferencesForm.client_defaut) }}{{ form_row(preferencesForm.dossier_confidentiel_defaut) }}</div>
+<p class="muted">Un dossier confidentiel est accessible aux collaborateurs affectés et aux administrateurs du cabinet.</p>
+<h3>Noms des fichiers téléchargés</h3>{{ form_row(preferencesForm.nommage) }}<p class="muted">La date correspond au téléchargement (AAMMJJ). La version correspond au numéro de révision du document. Laissez vide pour conserver le nommage habituel.</p></fieldset>
+{{ form_row(preferencesForm.save) }}{{ form_end(preferencesForm) }}</div>

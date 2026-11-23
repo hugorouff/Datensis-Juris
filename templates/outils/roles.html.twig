@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Rôles et permissions{% endblock %}
+{% block heading %}Rôles et permissions{% endblock %}
+{% block body %}
+<section class="card">
+    <div class="card-head"><h2>Les deux niveaux de droits</h2></div>
+    <table class="table">
+        <thead><tr><th>Droit</th><th>Collaborateur</th><th>Administrateur</th></tr></thead>
+        <tbody>
+            <tr><td>Dossiers, missions, documents, base de données, audit FEC</td><td>✔</td><td>✔</td></tr>
+            <tr><td>Modèles de missions et de documents</td><td>—</td><td>✔</td></tr>
+            <tr><td>Utilisateurs et rôles</td><td>—</td><td>✔</td></tr>
+            <tr><td>Transfert de portefeuille</td><td>—</td><td>✔</td></tr>
+        </tbody>
+    </table>
+    <p class="muted">Pour aller plus loin (ne voir que ses propres dossiers, rôle « client »), ajoutez un Voter Symfony : voir le README.</p>
+</section>
+<section class="card card-flush">
+    <div class="card-head card-head-pad"><h2>Qui a quels droits</h2></div>
+    <table class="table table-rows">
+        <thead><tr><th>Utilisateur</th><th>Droits</th><th></th></tr></thead>
+        <tbody>
+        {% for u in utilisateurs %}
+            <tr>
+                <td>{{ u.nom }}</td>
+                <td><span class="badge {{ 'ROLE_ADMIN' in u.roles ? 'badge-blue' : 'badge-gray' }}">{{ 'ROLE_ADMIN' in u.roles ? 'Administrateur' : 'Collaborateur' }}</span></td>
+                <td class="td-actions"><a class="btn btn-sm" href="{{ path('app_utilisateur_edit', {id: u.id}) }}">Modifier</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

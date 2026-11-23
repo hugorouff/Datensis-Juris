@@ -1,0 +1,81 @@
+{% extends 'mission/base.html.twig' %}
+{% block tab %}
+{% if form %}{% form_theme form 'form/questionnaire.html.twig' %}{% endif %}
+{% set wizard = etapesSci|default([]) %}
+{% if form is null %}
+    <section class="card"><p class="empty">Ce type de mission n’a pas de questionnaire.</p></section>
+{% else %}
+<div class="workspace {{ wizard ? 'workspace-wizard' }}" data-controller="questionnaire"
+     data-questionnaire-initial-step-value="{{ mission.reponses._etape|default(0) }}"
+     data-questionnaire-save-url-value="{{ path('app_mission_onglet', {id: mission.id, onglet: 'questionnaire', brouillon: 1}) }}"
+     data-questionnaire-list-url-value="{{ path('app_mission_apercus', {id: mission.id}) }}"
+     data-questionnaire-pdf-url-value="{{ path('app_mission_apercu', {id: mission.id}) }}">
+    {% if wizard %}<aside class="card parcours-navigation">
+        <div class="parcours-heading"><span class="eyebrow">PLAN DE COLLECTE</span><h2>Votre parcours</h2></div>
+        <div class="parcours-meter"><div data-questionnaire-target="progress" class="parcours-percent">{{ progression.pourcentage|default(0) }} % renseigné</div>
+        <progress data-questionnaire-target="progressBar" max="100" value="{{ progression.pourcentage|default(0) }}" aria-label="Progression du questionnaire"></progress></div>
+            <div class="wizard-position" data-questionnaire-target="position" role="status"></div>
+            <details class="parcours-plan"><summary>Choisir une rubrique <span>⌄</span></summary><nav class="step-navigation" aria-label="Étapes du questionnaire">
+            {% for etape in wizard %}<button type="button" data-questionnaire-target="stepButton" data-index="{{ loop.index0 }}" data-action="questionnaire#jump">{{ loop.index }}. {{ etape.title }}</button>{% endfor %}
+            </nav></details>
+    </aside>{% endif %}
+    <section class="card questionnaire-card">
+        <span class="eyebrow">ESPACE DE RÉDACTION {{ wizard ? '· JURIDIQUE ANNUEL' }}</span>
+        <h2 class="form-title">{{ wizard ? 'Collecte des informations' : 'Les informations de votre mission' }}</h2>
+        <p class="muted">Complétez les rubriques ; votre saisie est sauvegardée et le PDF s’actualise à droite.</p>
+        {% if wizard %}
+            <details class="wizard-intro"><summary>Les pièces à préparer</summary><p>Préparez les statuts, le Kbis, les comptes annuels, les FEC N et N−1 et les contrats importants. Les données déjà saisies sont conservées ; les informations absentes et les décisions restent à compléter.</p></details>
+        {% endif %}
+        <div class="save-bar"><span role="status" aria-live="polite" data-questionnaire-target="status">Données enregistrées chargées</span>
+        <button type="button" class="btn btn-sm" data-action="questionnaire#save">Réessayer</button></div>
+        {% if erreursSci|default([]) %}<div class="flash flash-danger" role="alert"><strong>Le questionnaire est conservé. Corrigez les points suivants :</strong><ul>{% for erreur in erreursSci %}<li>{{ erreur }}</li>{% endfor %}</ul></div>{% endif %}
+        {% if wizard %}<p class="muted" data-questionnaire-target="ecart">Le contrôle d’affectation apparaît après enregistrement.</p>{% endif %}
+        {{ form_start(form, {attr: {'data-turbo': 'false', 'data-questionnaire-target': 'form', 'data-action': 'input->questionnaire#changed change->questionnaire#changed submit->questionnaire#submit'}}) }}
+        {{ form_errors(form) }}
+        <input type="hidden" name="etapes_vues" value="{{ mission.reponses._etapes_vues|default([])|join(',') }}">
+        <input type="hidden" name="etape" value="{{ mission.reponses._etape|default(0) }}">
+        {% for titre, noms in sections %}
+            {% if wizard %}
+                {% set etape = wizard[loop.index0] %}
+                <section class="wizard-step" data-questionnaire-target="step">
+                    <span class="eyebrow">ÉTAPE {{ loop.index }} SUR {{ wizard|length }}</span><h3>{{ titre }}</h3>
+                    
+                    {% if etape.help %}<p class="muted">{{ etape.help }}</p>{% endif %}
+                    {% if loop.index0 == 15 %}
+                        {% include 'mission/_affectation.html.twig' %}
+                    {% else %}
+                    {% if loop.index0 == 16 %}
+                        <p class="muted">Saisie du résultat de l’exercice, avant consolidation des mouvements des réserves.</p>
+                        <table class="recap-affectation"><thead><tr><th>Projet d’affectation</th><th>Montant</th></tr></thead><tbody>
+                        {% for cle,libelle in {resultat:'Résultat net',prelevement_reserves:'Prélèvement sur réserves',reserve_legale:'Dotation réserve légale',affectation_reserves:'Dotation autres réserves',reserve_statutaire:'Réserves contractuelles',reserve_reglementee:'Réserves réglementées',affectation_report:'Report à nouveau',dividendes:'Dividendes bruts'} %}
+                        <tr><td>{{ libelle }}</td><td data-questionnaire-money-field="{{ cle }}">{{ mission.reponses[cle]|default('Non renseigné') }}</td></tr>
+                        {% endfor %}</tbody></table>
+                        <div class="affectation-block" data-affectation-slot="mouvements">{% include 'mission/_analyse_affectation.html.twig' with {bloc:'mouvements'} %}</div>
+                    {% endif %}
+                    {% include 'mission/_champs_groupes.html.twig' with {noms:noms, titre:titre} %}
+                    {% endif %}
+                </section>
+            {% else %}
+                <details class="question-section" open><summary>{{ titre ?: 'Informations générales' }}</summary>
+                {% include 'mission/_champs_groupes.html.twig' with {noms:noms, titre:titre} %}</details>
+            {% endif %}
+        {% endfor %}
+        <div data-questionnaire-target="finalAction">{{ form_row(form.save) }}</div>
+        {{ form_end(form) }}
+        {% if wizard %}<div class="wizard-actions"><button type="button" class="btn" data-action="questionnaire#previous">Précédent</button><button type="button" class="btn btn-primary" data-action="questionnaire#next">Suivant</button></div>{% endif %}
+        <noscript><p>Sans JavaScript, toutes les étapes sont affichées. Utilisez le bouton d’enregistrement en fin de formulaire.</p></noscript>
+    </section>
+    <aside class="pdf-panel card">
+        <div class="card-head"><div><span class="eyebrow">APERÇU PDF</span><h2>Informations enregistrées</h2></div>
+        <a class="btn btn-sm" data-questionnaire-target="previewOpen" href="{{ path('app_mission_apercu', {id: mission.id}) }}" target="_blank" rel="noopener">Agrandir</a></div>
+        <p class="muted">Synthèse de travail · actualisée après sauvegarde</p>
+        <label for="document-apercu-{{ mission.id }}">Document à afficher</label>
+        <select id="document-apercu-{{ mission.id }}" data-questionnaire-target="documentSelect" data-action="change->questionnaire#chooseDocument"><option value="">Synthèse des informations enregistrées</option></select>
+        <p class="muted" data-questionnaire-target="previewStatus" role="status"></p>
+        <iframe data-questionnaire-target="preview" title="PDF des informations enregistrées" src="{{ path('app_mission_apercu', {id: mission.id}) }}#toolbar=1&amp;navpanes=0&amp;view=FitH"></iframe>
+        <p class="muted">Consultez les projets dans l’onglet Actes et les pièces dans l’onglet Pièces.</p>
+        {% if wizard %}<a class="btn btn-sm" href="{{ path('app_mission_onglet', {id: mission.id, onglet: 'archivage'}) }}">Pièces et fichiers</a>{% endif %}
+    </aside>
+</div>
+{% endif %}
+{% endblock %}

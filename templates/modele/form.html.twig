@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block heading %}{{ titre }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_modele_index') }}">Retour aux modèles</a>{% endblock %}
+{% block body %}
+<section class="card form-card">
+    {% if aide == 'document' %}
+        <p class="muted">
+            Écrivez du HTML simple (<code>&lt;h2&gt;</code>, <code>&lt;p&gt;</code>) avec des variables :
+            <code>{% verbatim %}{{ dossier.raison_sociale }}{% endverbatim %}</code>,
+            <code>{% verbatim %}{{ d.nom_du_champ }}{% endverbatim %}</code> (réponse au questionnaire),
+            <code>{% verbatim %}{{ personne.nom_complet }}{% endverbatim %}</code> (documents « par personne »),
+            <code>{% verbatim %}{{ clauses.code_de_la_clause }}{% endverbatim %}</code>,
+            <code>{% verbatim %}{{ today }}{% endverbatim %}</code>.
+            Boucle : <code>{% verbatim %}{% for a in d.associes %}{{ a.nom_complet }}{% endfor %}{% endverbatim %}</code>.
+            Variables du dossier : raison_sociale, forme_juridique, siren, capital, adresse, code_postal, ville, representant_legal, date_cloture.
+        </p>
+    {% else %}
+        <p class="muted">
+            Le <strong>questionnaire</strong> décrit les champs à remplir ; les <strong>documents</strong> listent les modèles à produire.
+            Exemple de document « par personne » : <code>{"modele": "declaration-conjoint", "groupe": "Statuts et annexes", "par": "associes", "si_champ": "regime_matrimonial", "si_contient": "communauté"}</code>
+        </p>
+    {% endif %}
+    {{ form(form) }}
+</section>
+{% endblock %}
