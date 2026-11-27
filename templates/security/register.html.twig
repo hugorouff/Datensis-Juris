@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Créer un compte – Datensis Juris</title>{{ importmap('app') }}</head>
+<body class="auth">
+{{ form_start(form, {attr:{class:'auth-card'}}) }}
+<span class="datensis-mark" aria-hidden="true"></span><h1>Créer un compte</h1>
+<p class="muted">Datensis Juris · Votre accès sera validé par le cabinet.</p>
+{{ form_errors(form) }}{{ form_row(form.nom) }}{{ form_row(form.email) }}{{ form_row(form.password) }}
+<p class="muted">12 caractères minimum.</p><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button>
+<p><a href="{{ path('app_login') }}">Déjà un compte ? Se connecter</a></p>
+{{ form_end(form) }}</body></html>

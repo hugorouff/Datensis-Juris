@@ -12,6 +12,7 @@
     <h1>Datensis Juris</h1>
     <p class="muted">Connectez-vous pour accéder à vos dossiers.</p>
 
+    {% for message in app.flashes('success') %}<div class="flash flash-success">{{ message }}</div>{% endfor %}
     {% if error %}
         <div class="flash flash-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
     {% endif %}
@@ -24,6 +25,7 @@
 
     <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
     <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+    <p><a href="{{ path('app_register') }}">Créer un compte</a></p>
 </form>
 </body>
 </html>

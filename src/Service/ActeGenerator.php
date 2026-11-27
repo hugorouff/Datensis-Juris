@@ -27,6 +27,7 @@ final class ActeGenerator
         private readonly Environment $twig,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly ?PreferencesCabinet $preferencesCabinet = null,
     ) {
     }
 
@@ -40,7 +41,7 @@ final class ActeGenerator
         }
 
         $corps = $this->rendreCorps($modele, $dossier, $acte->getDonnees());
-        $html = $this->twig->render('pdf/acte.html.twig', ['acte' => $acte, 'corps' => $corps]);
+        $html = $this->twig->render('pdf/acte.html.twig', ['acte' => $acte, 'corps' => $corps, 'cabinet' => $this->preferencesCabinet?->lire() ?? PreferencesCabinet::DEFAUTS]);
 
         $dir = $this->dossierStockage();
         if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {

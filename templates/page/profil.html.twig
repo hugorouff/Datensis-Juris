@@ -7,7 +7,7 @@
 <div class="profil-layout">
     <section id="coordonnees" class="card profil-section">
         <span class="eyebrow">LE CABINET</span><h2>Coordonnées du client</h2>
-        {% if profilForm %}<div class="form-card">{{ form(profilForm) }}</div>
+        {% if profilForm %}<div class="form-card">{{ form_start(profilForm) }}{{ form_errors(profilForm) }}{% for champ in ['cabinet','adresse','email','telephone'] %}{{ form_row(profilForm[champ]) }}{% endfor %}<h3>Logo des documents PDF</h3>{% if preferences.logo %}<img class="preferences-logo" src="{{ preferences.logo }}" alt="Logo actuel">{% endif %}{{ form_row(profilForm.logo_fichier) }}{{ form_row(profilForm.supprimer_logo) }}<p class="muted">PNG ou JPEG, 2 Mo et 800 × 800 pixels maximum. Enregistrez avant de consulter l’aperçu.</p>{{ form_row(profilForm.save) }}{{ form_end(profilForm) }}<p><a class="btn btn-sm" href="{{ path('app_preferences_apercu') }}" target="_blank" rel="noopener">Aperçu PDF</a></p></div>
         {% else %}<dl class="defs">{% for cle,libelle in {cabinet:'Nom du cabinet',adresse:'Adresse',email:'Adresse mail',telephone:'Téléphone'} %}<div><dt>{{ libelle }}</dt><dd>{{ profil[cle]|default('Non renseigné')|nl2br }}</dd></div>{% endfor %}</dl>{% endif %}
     </section>
     <section id="preferences" class="card profil-section profil-preferences">
@@ -18,7 +18,7 @@
     {% if utilisateurForm %}<section id="equipe" class="card profil-section profil-equipe">
         <span class="eyebrow">LES ACCÈS</span><h2>Utilisateurs du cabinet</h2>
         <div class="profil-users-grid"><div class="profil-users-list"><table class="table table-rows"><thead><tr><th>Utilisateur</th><th>Adresse mail</th><th>Droits</th><th></th></tr></thead><tbody>
-        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ 'ROLE_ADMIN' in u.roles ? 'Administrateur' : 'Collaborateur' }}</span></td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
+        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ 'ROLE_PENDING' in u.roles ? 'En attente de validation' : ('ROLE_ADMIN' in u.roles ? 'Administrateur' : 'Collaborateur') }}</span></td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
         </tbody></table></div><div class="form-card profil-user-form">
             <h3>{{ edition ? 'Modifier l’utilisateur' : 'Créer un utilisateur' }}</h3>
             {% if edition %}<a class="btn btn-sm" href="{{ path('app_profil') }}#equipe">Créer un autre utilisateur</a>{% endif %}

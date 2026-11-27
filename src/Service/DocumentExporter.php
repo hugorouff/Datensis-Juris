@@ -65,7 +65,7 @@ final class DocumentExporter
         $phpWord->setDefaultFontSize(max(8,min(14,(float) $preferences['taille'])));
         $section = $phpWord->addSection(['marginLeft' => 1134, 'marginRight' => 1134, 'marginTop' => 1134, 'marginBottom' => 1134]);
         if ($atelier) {
-            $section->addHeader()->addText('ML2C  /  ATELIER DES ACTES', ['name' => 'Calibri', 'size' => 9, 'color' => '175C57', 'bold' => true]);
+            $section->addHeader()->addText('DATENSIS  /  ATELIER DES ACTES', ['name' => 'Calibri', 'size' => 9, 'color' => '175C57', 'bold' => true]);
             $section->addFooter()->addText('Dossier de création · projet à valider', ['name' => 'Calibri', 'size' => 8, 'color' => '66736E']);
         }
         if ($preferences['entete']) { $section->addHeader()->addText($preferences['entete'], ['size'=>9]); }

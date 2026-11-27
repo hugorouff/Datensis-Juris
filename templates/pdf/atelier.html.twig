@@ -33,7 +33,7 @@ footer { position:fixed; bottom:-1.35cm; font-family:'DejaVu Sans',sans-serif; f
 .pdf-data-table { table-layout:fixed; font-size:8pt; }
 .pdf-data-table td,.pdf-data-table th { overflow-wrap:break-word; }
 .cabinet-logo {max-width:90px;max-height:28px;}
-</style></head><body><div class="rail"></div><header>{% if cabinet.logo|default(null) %}<img class="cabinet-logo" src="{{ cabinet.logo }}" alt="Logo">{% else %}<div class="brand">ML2C</div>{% endif %}<div class="series">ATELIER DES ACTES / {{ document.mission is null ? 'PRÉSENTATION' : (annuel|default(false) ? 'JURIDIQUE ANNUEL' : 'CONSTITUTION') }}</div></header>
+</style></head><body><div class="rail"></div><header>{% if cabinet.logo|default(null) %}<img class="cabinet-logo" src="{{ cabinet.logo }}" alt="Logo">{% else %}<div class="brand">DATENSIS</div>{% endif %}<div class="series">ATELIER DES ACTES / {{ document.mission is null ? 'PRÉSENTATION' : (annuel|default(false) ? 'JURIDIQUE ANNUEL' : 'CONSTITUTION') }}</div></header>
 <div class="docket">{{ document.groupe }} · {{ document.mission.dossier.raisonSociale|default('Cabinet') }} · Projet de travail</div>
 {% if cabinet.entete|default('') %}<p>{{ cabinet.entete|nl2br }}</p>{% endif %}
 {{ document.contenu|raw }}

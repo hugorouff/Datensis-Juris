@@ -10,6 +10,9 @@ use App\Service\PreferencesCabinet;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -39,6 +42,8 @@ final class ProfilCabinetController extends AbstractController
                 ->add('adresse', TextareaType::class, ['label' => 'Adresse', 'required' => false])
                 ->add('email', EmailType::class, ['label' => 'Adresse mail', 'required' => false])
                 ->add('telephone', TextType::class, ['label' => 'Téléphone', 'required' => false])
+                ->add('logo_fichier', FileType::class, ['label'=>'Logo des PDF (PNG ou JPEG)', 'mapped'=>false, 'required'=>false, 'constraints'=>[new Image(maxSize:'2M', mimeTypes:['image/png','image/jpeg'], maxWidth:800, maxHeight:800)]])
+                ->add('supprimer_logo', CheckboxType::class, ['label'=>'Retirer le logo des PDF', 'mapped'=>false, 'required'=>false])
                 ->add('save', SubmitType::class, ['label' => 'Enregistrer le profil'])->getForm();
             $optionsPreferences = $reglages->lire();
             if ($optionsPreferences['numerotation'] === null) { $optionsPreferences['numerotation'] = array_values($reglages->modelesNumerotes()); }
@@ -56,6 +61,14 @@ final class ProfilCabinetController extends AbstractController
                 $form->handleRequest($request);
                 if ($form->isSubmitted() && $form->isValid()) {
                     $data = $form->getData();
+                    if ($rubrique === 'gestion' && ($form->get('supprimer_logo')->getData() || $form->get('logo_fichier')->getData())) {
+                        $logoPrefs = $reglages->lire();
+                        if ($form->get('supprimer_logo')->getData()) { $logoPrefs['logo'] = null; }
+                        if ($fichier = $form->get('logo_fichier')->getData()) { $logoPrefs['logo'] = 'data:'.$fichier->getMimeType().';base64,'.base64_encode($fichier->getContent()); }
+                        $preferences ??= (new EntreeCabinet())->setRubrique('preferences');
+                        $preferences->setTitre('Préférences générales')->setDonnees($logoPrefs);
+                        $em->persist($preferences);
+                    }
                     if ($rubrique === 'preferences') {
                         $data = array_replace($reglages->lire(), $data);
                         if ($form->get('supprimer_logo')->getData()) { $data['logo'] = null; }

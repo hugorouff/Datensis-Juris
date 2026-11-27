@@ -42,6 +42,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
+        if (in_array('ROLE_PENDING', $this->roles, true)) {
+            return ['ROLE_PENDING'];
+        }
         $roles = $this->roles;
         $roles[] = 'ROLE_USER';
 
@@ -50,6 +53,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /** @param list<string> $roles */
     public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
+
+    public function getAssignedRoles(): array { return array_values(array_intersect($this->roles, ['ROLE_ADMIN', 'ROLE_PENDING'])); }
+    public function setAssignedRoles(array $roles): static { return $this->setRoles($roles); }
 
     public function getPassword(): string { return $this->password; }
     public function setPassword(string $password): static { $this->password = $password; return $this; }

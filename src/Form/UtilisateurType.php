@@ -31,8 +31,9 @@ class UtilisateurType extends AbstractType
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
-                'choices' => ['Administrateur (modèles, utilisateurs, outils)' => 'ROLE_ADMIN'],
-                'help' => 'Tout utilisateur peut gérer les dossiers, missions et documents.',
+                'property_path' => 'assignedRoles',
+                'choices' => ['En attente de validation (aucun accès)' => 'ROLE_PENDING', 'Administrateur (modèles, utilisateurs, outils)' => 'ROLE_ADMIN'],
+                'help' => 'Décochez « En attente de validation » pour autoriser le collaborateur. Ne cochez Administrateur que si nécessaire.',
             ])
             ->add('plainPassword', PasswordType::class, [
                 'label' => $options['nouveau'] ? 'Mot de passe' : 'Nouveau mot de passe (laisser vide pour ne pas changer)',

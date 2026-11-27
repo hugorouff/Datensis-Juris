@@ -15,6 +15,7 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\RegistrationUserChecker
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -25,7 +26,9 @@ security:
                 target: app_login
 
     access_control:
-        - { path: ^/connexion, roles: PUBLIC_ACCESS }
+        - { path: ^/connexion$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/deconnexion$, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_USER }
 
 when@test:
