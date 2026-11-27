@@ -10,6 +10,7 @@
 {% block actions %}<a class="btn" href="{{ path('app_dossier_edit', {id: dossier.id}) }}">Modifier les informations</a>{% endblock %}
 
 {% block body %}
+{% include 'dossier/_tabs.html.twig' with {actif: 'permanent'} %}
 <section class="card">
     <div class="card-head"><h2>Identité de la société</h2></div>
     <dl class="defs">
@@ -24,6 +25,25 @@
     </dl>
 </section>
 
+<section class="card">
+    <div class="card-head"><h2>Répertoire juridique de la société</h2></div>
+    <p class="muted">Les fiches de cette société sont seules proposées dans ses questionnaires.</p>
+    <div class="filters">
+        {% for slug, libelle in {'personnes-physiques':'Associés, dirigeants et contacts', 'personnes-morales':'Personnes morales', 'organismes':'Organismes', 'banques':'Banques'} %}
+            <a class="btn btn-sm" href="{{ path('app_fiche_index', {slug: slug, dossier: dossier.id}) }}">{{ libelle }}</a>
+        {% endfor %}
+    </div>
+    <table class="table table-rows"><thead><tr><th>Nom</th><th>Type</th><th>Qualité</th><th>Titres</th><th>Fonction</th><th></th></tr></thead><tbody>
+        {% set qualites = {'associe':'Associé / actionnaire', 'dirigeant':'Dirigeant', 'associe_dirigeant':'Associé et dirigeant', 'beneficiaire_effectif':'Bénéficiaire effectif', 'autre':'Autre contact'} %}
+        {% for f in fiches %}<tr><td>{{ f.libelle }}</td><td>{{ f.type.label }}</td><td>{{ qualites[f.donnees.qualite_juridique|default('')]|default('—') }}</td><td>{{ f.donnees.titres_sociaux|default('—') }}</td><td>{{ f.donnees.fonction_juridique|default('—') }}</td><td><a class="btn btn-sm" href="{{ path('app_fiche_edit', {slug:f.type.slug, id:f.id}) }}">Modifier</a></td></tr>{% else %}<tr><td colspan="6" class="empty">Aucune fiche pour cette société.</td></tr>{% endfor %}
+    </tbody></table>
+</section>
+<section class="card">
+    <div class="card-head"><h2>Actes autonomes de la société</h2><a class="btn btn-sm" href="{{ path('app_acte_choisir', {id:dossier.id}) }}">Nouvel acte</a></div>
+    <table class="table table-rows"><thead><tr><th>Acte</th><th>Créé le</th><th>Document</th></tr></thead><tbody>
+        {% for acte in actes %}<tr><td>{{ acte.titre }}</td><td>{{ acte.createdAt|date('d/m/Y') }}</td><td>{% if acte.fichier %}<a class="btn btn-sm" href="{{ path('app_acte_pdf', {id:acte.id}) }}" target="_blank" rel="noopener" data-turbo="false">PDF</a>{% endif %}</td></tr>{% else %}<tr><td colspan="3" class="empty">Aucun acte autonome.</td></tr>{% endfor %}
+    </tbody></table>
+</section>
 <section class="card">
     <div class="card-head"><h2>Tous les documents du dossier</h2></div>
     {% set vide = true %}

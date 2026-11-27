@@ -257,8 +257,8 @@ final class DocumentGenerator
             }
             $val = $reponses[$nom] ?? null;
             $d[$nom] = match ($champ['type'] ?? 'text') {
-                'personnes' => $this->fiches((array) $val),
-                'personne' => $val ? ($this->fiches([$val])[0] ?? null) : null,
+                'personnes' => $this->fiches((array) $val, $mission->getDossier()),
+                'personne' => $val ? ($this->fiches([$val], $mission->getDossier())[0] ?? null) : null,
                 'lignes' => is_array($val) ? $val : [],
                 default => $val,
             };
@@ -304,17 +304,20 @@ final class DocumentGenerator
      *
      * @return list<array<string, mixed>>
      */
-    private function fiches(array $ids): array
+    private function fiches(array $ids, ?Dossier $dossier): array
     {
         if ($ids === []) {
             return [];
         }
 
         $trouvees = [];
-        foreach ($this->em->getRepository(Fiche::class)->findBy(['id' => $ids]) as $f) {
+        foreach ($this->em->getRepository(Fiche::class)->findBy(['id' => $ids, 'dossier' => $dossier]) as $f) {
             $trouvees[$f->getId()] = $f->variables();
         }
 
+        if (count($trouvees) !== count(array_unique($ids))) {
+            throw new \Symfony\Component\HttpKernel\Exception\ConflictHttpException('Des fiches historiques doivent être rattachées au dossier avant de générer les documents.');
+        }
         $res = [];
         foreach ($ids as $id) {
             if (isset($trouvees[$id])) {

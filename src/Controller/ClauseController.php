@@ -24,6 +24,7 @@ class ClauseController extends AbstractController
     #[Route('', name: 'app_clause_index', methods: ['GET'])]
     public function index(Request $request): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $q = trim((string) $request->query->get('q', ''));
         $qb = $this->em->getRepository(Clause::class)->createQueryBuilder('c')->orderBy('c.categorie', 'ASC')->addOrderBy('c.titre', 'ASC');
         if ($q !== '') {
@@ -36,18 +37,21 @@ class ClauseController extends AbstractController
     #[Route('/nouvelle', name: 'app_clause_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         return $this->formulaire($request, new Clause(), 'Nouvelle clause');
     }
 
     #[Route('/{id}', name: 'app_clause_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, Clause $clause): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         return $this->formulaire($request, $clause, 'Modifier la clause');
     }
 
     #[Route('/{id}/supprimer', name: 'app_clause_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Clause $clause): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         if ($this->isCsrfTokenValid('delete-clause-'.$clause->getId(), (string) $request->request->get('_token'))) {
             $this->em->remove($clause);
             $this->em->flush();

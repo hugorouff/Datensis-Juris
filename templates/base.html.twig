@@ -35,9 +35,10 @@
             </a>
 
             <span class="nav-caption">ORGANISER</span>
+            {% if is_granted('ROLE_ADMIN') %}
             {% set g3 = rt starts with 'app_fiche' or rt starts with 'app_clause' %}
             <details name="navigation-cabinet" class="nav-group" {{ g3 ? 'open' }}>
-                <summary class="nav-item {{ g3 ? 'active' }}">{{ i.icon('folder') }}<span>Répertoire</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
+                <summary class="nav-item {{ g3 ? 'active' }}">{{ i.icon('folder') }}<span>Répertoire historique</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
                 <div class="nav-sub">
                     <a href="{{ path('app_fiche_index', {slug: 'personnes-morales'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'personnes-morales' ? 'active' }}">Entités</a>
                     <a href="{{ path('app_fiche_index', {slug: 'personnes-physiques'}) }}" class="{{ rt starts with 'app_fiche' and rslug == 'personnes-physiques' ? 'active' }}">Contacts</a>
@@ -48,8 +49,9 @@
             </details>
 
             <a class="nav-item {{ rt == 'app_profil' or rt starts with 'app_page_compte' or rt starts with 'app_utilisateur' ? 'active' }}" href="{{ path('app_profil') }}">
-                {{ i.icon('user') }}<span>Profil client</span>
+                {{ i.icon('user') }}<span>Administration cabinet</span>
             </a>
+            {% endif %}
 
             <span class="nav-caption">PRODUIRE</span>
             {% set g5 = rt starts with 'app_outils' or rt starts with 'app_modele' %}
@@ -70,8 +72,10 @@
             <details name="navigation-cabinet" class="nav-group" {{ g6 ? 'open' }}>
                 <summary class="nav-item {{ g6 ? 'active' }}">{{ i.icon('help') }}<span>Ressources</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
                 <div class="nav-sub">
+                    {% if is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('app_page_aide', {page: 'support'}) }}" class="{{ g6 and rpage == 'support' ? 'active' }}">Assistance</a>
                     <a href="{{ path('app_page_aide', {page: 'fiches-juridiques'}) }}" class="{{ g6 and rpage == 'fiches-juridiques' ? 'active' }}">Repères juridiques</a>
+                    {% endif %}
                     <a href="{{ path('app_page_aide', {page: 'manuel'}) }}" class="{{ g6 and rpage == 'manuel' ? 'active' }}">Guide pratique</a>
                     <a href="{{ path('app_page_aide', {page: 'faq'}) }}" class="{{ g6 and rpage == 'faq' ? 'active' }}">FAQ</a>
                 </div>

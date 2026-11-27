@@ -22,7 +22,7 @@
     <section class="card questionnaire-card">
         <span class="eyebrow">ESPACE DE RÉDACTION {{ wizard ? '· JURIDIQUE ANNUEL' }}</span>
         <h2 class="form-title">{{ wizard ? 'Collecte des informations' : 'Les informations de votre mission' }}</h2>
-        <p class="muted">Complétez les rubriques ; votre saisie est sauvegardée et le PDF s’actualise à droite.</p>
+        <p class="muted">Complétez les rubriques ; votre saisie est sauvegardée et le PDF s’actualise à droite. <a href="{{ path('app_dossier_permanent', {id: mission.dossier.id}) }}">Gérer les fiches de cette société</a>.</p>
         {% if wizard %}
             <details class="wizard-intro"><summary>Les pièces à préparer</summary><p>Préparez les statuts, le Kbis, les comptes annuels, les FEC N et N−1 et les contrats importants. Les données déjà saisies sont conservées ; les informations absentes et les décisions restent à compléter.</p></details>
         {% endif %}

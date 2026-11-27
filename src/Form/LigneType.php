@@ -12,13 +12,13 @@ class LigneType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         foreach ($options['colonnes'] as $colonne) {
-            ChampsFormulaire::ajouter($builder, $colonne, false);
+            ChampsFormulaire::ajouter($builder, $colonne, false, $options['dossier']);
         }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['colonnes' => [], 'label' => false]);
+        $resolver->setDefaults(['colonnes' => [], 'label' => false, 'dossier' => null]);
         $resolver->setAllowedTypes('colonnes', 'array');
     }
 }

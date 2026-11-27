@@ -34,6 +34,7 @@ final class DossierCreationTest extends WebTestCase
             $em->persist($fiche); $associes[]=$fiche;
         }
         $dossier=(new Dossier())->setRaisonSociale('Création test — spécimen')->setFormeJuridique('SCI')->setVille('Tours')->setGreffe('TOURS');
+        foreach ($associes as $fiche) { $fiche->setDossier($dossier); }
         $em->persist($dossier); $em->flush();
         $ids=array_map(static fn($f)=>$f->getId(),$associes);
         $mission=(new Mission())->setDossier($dossier)->setModele($modele)->setTitre('Dossier de création test')->setReponses([

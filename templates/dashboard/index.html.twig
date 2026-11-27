@@ -3,6 +3,7 @@
 {% block heading %}Tableau de bord{% endblock %}
 
 {% block body %}
+{% if nbDossiers == 0 and not is_granted('ROLE_ADMIN') %}<section class="card"><h2>Votre compte est actif</h2><p>Vous n’avez encore aucune société affectée. Demandez à l’administrateur du cabinet de vous attribuer vos dossiers.</p></section>{% endif %}
 <div class="stats">
     <a class="stat" href="{{ path('app_dossier_index') }}"><strong>{{ nbDossiers }}</strong><span>dossiers</span></a>
     <div class="stat {{ nbACompleter > 0 ? 'stat-warning' }}"><strong>{{ nbACompleter }}</strong><span>missions à compléter</span></div>

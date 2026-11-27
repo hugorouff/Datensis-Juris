@@ -66,10 +66,7 @@ final class ProfilCabinetTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'collab@exemple.fr']));
         $client->request('GET', '/profil');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#coordonnees');
-        self::assertSelectorNotExists('.profil-section form');
-        self::assertSelectorNotExists('#equipe');
+        self::assertResponseStatusCodeSame(403);
         $client->request('POST', '/profil', ['preferences'=>['entete'=>'interdit']]);
         self::assertResponseStatusCodeSame(403);
     }

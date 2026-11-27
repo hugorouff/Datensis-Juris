@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Fiche;
+use App\Entity\Dossier;
 use App\Enum\FicheType;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,7 +28,7 @@ final class ChampsFormulaire
     public const TYPES = ['text', 'textarea', 'date', 'number', 'choice', 'personne', 'personnes', 'lignes'];
 
     /** @param array<string, mixed> $champ */
-    public static function ajouter(FormBuilderInterface $builder, array $champ, bool $requisParDefaut): void
+    public static function ajouter(FormBuilderInterface $builder, array $champ, bool $requisParDefaut, ?Dossier $dossier = null): void
     {
         $nom = (string) ($champ['name'] ?? throw new \InvalidArgumentException('Champ sans "name".'));
         $options = ['label' => $champ['label'] ?? $nom, 'required' => (bool) ($champ['required'] ?? $requisParDefaut)];
@@ -55,7 +56,7 @@ final class ChampsFormulaire
                     'label' => $champ['label'] ?? $nom,
                     'required' => false,
                     'entry_type' => LigneType::class,
-                    'entry_options' => ['colonnes' => (array) ($champ['colonnes'] ?? []), 'label' => false],
+                    'entry_options' => ['colonnes' => (array) ($champ['colonnes'] ?? []), 'label' => false, 'dossier' => $dossier],
                     'allow_add' => true,
                     'allow_delete' => true,
                     'delete_empty' => static fn ($ligne) => !is_array($ligne) || count(array_filter($ligne, static fn ($v) => $v !== null && $v !== '')) === 0,
@@ -72,9 +73,13 @@ final class ChampsFormulaire
                     'expanded' => $multiple,
                     'placeholder' => '— Choisir —',
                     'choice_label' => 'libelle',
-                    'query_builder' => static fn (EntityRepository $r) => $r->createQueryBuilder('f')
-                        ->andWhere('f.type = :t')->setParameter('t', $type)->orderBy('f.libelle', 'ASC'),
-                    'help' => $champ['aide'] ?? 'À choisir dans Base de données › '.$type->pluriel().'.',
+                    'query_builder' => static function (EntityRepository $r) use ($type, $dossier) {
+                        $qb = $r->createQueryBuilder('f')->andWhere('f.type = :t')->setParameter('t', $type)->orderBy('f.libelle', 'ASC');
+                        if ($dossier) { $qb->andWhere('f.dossier = :dossier')->setParameter('dossier', $dossier); }
+                        else { $qb->andWhere('f.dossier IS NULL'); }
+                        return $qb;
+                    },
+                    'help' => $champ['aide'] ?? 'À créer dans le dossier permanent de la société : '.$type->pluriel().'.',
                 ]);
                 break;
             default:
@@ -90,7 +95,7 @@ final class ChampsFormulaire
      *
      * @return array<string, mixed>
      */
-    public static function versFormulaire(EntityManagerInterface $em, array $champs, array $stocke): array
+    public static function versFormulaire(EntityManagerInterface $em, array $champs, array $stocke, ?Dossier $dossier = null): array
     {
         $data = [];
         foreach ($champs as $champ) {
@@ -100,8 +105,8 @@ final class ChampsFormulaire
             }
             $val = array_key_exists($nom, $stocke) ? $stocke[$nom] : ($champ['defaut'] ?? null);
             $data[$nom] = match ($champ['type'] ?? 'text') {
-                'personnes' => $val ? array_values($em->getRepository(Fiche::class)->findBy(['id' => (array) $val])) : [],
-                'personne' => $val ? $em->getRepository(Fiche::class)->find($val) : null,
+                'personnes' => $val ? array_values($em->getRepository(Fiche::class)->findBy(['id' => (array) $val, 'dossier' => $dossier])) : [],
+                'personne' => $val ? $em->getRepository(Fiche::class)->findOneBy(['id' => $val, 'dossier' => $dossier]) : null,
                 'lignes' => is_array($val) ? array_values($val) : [],
                 default => $val,
             };

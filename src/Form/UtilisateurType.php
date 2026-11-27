@@ -32,7 +32,7 @@ class UtilisateurType extends AbstractType
                 'expanded' => true,
                 'required' => false,
                 'property_path' => 'assignedRoles',
-                'choices' => ['En attente de validation (aucun accès)' => 'ROLE_PENDING', 'Administrateur (modèles, utilisateurs, outils)' => 'ROLE_ADMIN'],
+                'choices' => ['En attente de validation (aucun accès)' => 'ROLE_PENDING', 'Administrateur global (toutes les sociétés et utilisateurs)' => 'ROLE_ADMIN'],
                 'help' => 'Décochez « En attente de validation » pour autoriser le collaborateur. Ne cochez Administrateur que si nécessaire.',
             ])
             ->add('plainPassword', PasswordType::class, [

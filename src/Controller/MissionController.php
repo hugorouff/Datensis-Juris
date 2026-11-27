@@ -149,10 +149,18 @@ class MissionController extends AbstractController
             return $this->render('mission/questionnaire.html.twig', ['mission' => $mission, 'onglet' => 'questionnaire', 'form' => null]);
         }
 
-        $builder = $this->createFormBuilder(ChampsFormulaire::versFormulaire($this->em, $champs, $initiales));
+        foreach ($champs as $champ) {
+            if (!in_array($champ['type'] ?? '', ['personne', 'personnes'], true)) { continue; }
+            $ids = array_values(array_unique(array_filter((array) ($initiales[$champ['name']] ?? []))));
+            if ($ids && count($this->em->getRepository(\App\Entity\Fiche::class)->findBy(['id'=>$ids, 'dossier'=>$mission->getDossier()])) !== count($ids)) {
+                $this->addFlash('danger', 'Des contacts historiques ne sont pas rattachés à cette société. Demandez à un administrateur de vérifier le répertoire avant de modifier le questionnaire.');
+                return $this->redirectToRoute('app_dossier_permanent', ['id'=>$mission->getDossier()->getId()]);
+            }
+        }
+        $builder = $this->createFormBuilder(ChampsFormulaire::versFormulaire($this->em, $champs, $initiales, $mission->getDossier()));
         foreach ($champs as $champ) {
             if ($brouillon || $parcours) { $champ['required'] = false; }
-            ChampsFormulaire::ajouter($builder, $champ, true);
+            ChampsFormulaire::ajouter($builder, $champ, true, $mission->getDossier());
         }
         $builder->add('save', SubmitType::class, ['label' => 'Enregistrer et générer les documents']);
         $form = $builder->getForm();

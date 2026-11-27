@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Dossier;
+use App\Entity\Fiche;
+use App\Entity\Acte;
 use App\Entity\Mission;
 use App\Entity\MissionModele;
 use App\Entity\User;
@@ -97,13 +99,14 @@ class DossierController extends AbstractController
     #[Route('/nouveau', name: 'app_dossier_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $dossier = new Dossier();
         $preferences->appliquerDossier($dossier);
         if ($this->getUser() instanceof User) {
             $dossier->addCollaborateur($this->getUser());
         }
 
-        $form = $this->createForm(DossierType::class, $dossier);
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -174,9 +177,13 @@ class DossierController extends AbstractController
 
     /** « Dossier permanent » : fiche d'identité de la société et tous ses documents. */
     #[Route('/{id}/permanent', name: 'app_dossier_permanent', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function permanent(Dossier $dossier): Response
+    public function permanent(Dossier $dossier, EntityManagerInterface $em): Response
     {
-        return $this->render('dossier/permanent.html.twig', ['dossier' => $dossier]);
+        return $this->render('dossier/permanent.html.twig', [
+            'dossier' => $dossier,
+            'fiches' => $em->getRepository(Fiche::class)->findBy(['dossier' => $dossier], ['libelle' => 'ASC']),
+            'actes' => $em->getRepository(Acte::class)->findBy(['dossier' => $dossier], ['createdAt' => 'DESC']),
+        ]);
     }
 
     #[Route('/{id}/connecteurs', name: 'app_dossier_connecteurs', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -189,7 +196,7 @@ class DossierController extends AbstractController
     #[Route('/{id}/modifier', name: 'app_dossier_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, Dossier $dossier, EntityManagerInterface $em): Response
     {
-        $form = $this->createForm(DossierType::class, $dossier);
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ROLE_ADMIN')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -205,7 +212,12 @@ class DossierController extends AbstractController
     #[Route('/{id}/supprimer', name: 'app_dossier_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Dossier $dossier, EntityManagerInterface $em): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         if ($this->isCsrfTokenValid('delete-dossier-'.$dossier->getId(), (string) $request->request->get('_token'))) {
+            if ($em->getRepository(Fiche::class)->count(['dossier' => $dossier]) > 0) {
+                $this->addFlash('danger', 'Ce dossier contient des fiches juridiques. Conservez-le ou retirez ses fiches avant suppression.');
+                return $this->redirectToRoute('app_dossier_edit', ['id' => $dossier->getId()]);
+            }
             $em->remove($dossier);
             $em->flush();
             $this->addFlash('success', 'Dossier supprimé.');

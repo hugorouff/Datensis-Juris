@@ -4,6 +4,7 @@ namespace App\EventSubscriber;
 
 use App\Entity\User;
 use App\Entity\Dossier;
+use App\Entity\Fiche;
 use App\Entity\Mission;
 use App\Entity\Document;
 use App\Entity\Suivi;
@@ -38,11 +39,16 @@ final class ConfidentialiteSubscriber implements EventSubscriberInterface
         foreach ($event->getArguments() as $objet) {
             $dossier = match (true) {
                 $objet instanceof Dossier => $objet,
-                $objet instanceof Mission, $objet instanceof Acte => $objet->getDossier(),
+                $objet instanceof Mission, $objet instanceof Acte, $objet instanceof Fiche => $objet->getDossier(),
                 $objet instanceof Document, $objet instanceof Suivi, $objet instanceof Evenement => $objet->getMission()?->getDossier(),
                 default => null,
             };
-            if (!$dossier?->getConfidentiel()) { continue; }
+            if (!$dossier) {
+                if ($objet instanceof Fiche || $objet instanceof Mission || $objet instanceof Acte || $objet instanceof Document || $objet instanceof Suivi || $objet instanceof Evenement) {
+                    throw new NotFoundHttpException('Dossier introuvable.');
+                }
+                continue;
+            }
             foreach ($dossier->getCollaborateurs() as $collaborateur) {
                 if ($collaborateur->getId() === $user->getId()) { continue 2; }
             }

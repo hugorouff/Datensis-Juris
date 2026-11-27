@@ -14,10 +14,11 @@
 {% block heading %}Portefeuille{% endblock %}
 {% block actions %}
     <a class="btn" href="{{ path('app_dossier_export') }}" data-turbo="false">Télécharger</a>
-    <a class="btn btn-primary" href="{{ path('app_dossier_new') }}">Nouveau dossier</a>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('app_dossier_new') }}">Nouvelle société</a>{% endif %}
 {% endblock %}
 
 {% block body %}
+<p class="muted">{% if is_granted('ROLE_ADMIN') %}Portefeuille global du cabinet. Affectez les collaborateurs dans chaque dossier.{% else %}Seules les sociétés qui vous sont affectées apparaissent ici.{% endif %}</p>
 <form class="searchbar" method="get" action="{{ path('app_dossier_index') }}">
     {{ i.icon('search') }}
     <input type="search" name="q" value="{{ q }}" placeholder="Identifiant, SIREN, raison sociale, etc.">
@@ -48,7 +49,7 @@
                 </td>
             </tr>
         {% else %}
-            <tr><td colspan="5" class="empty">{{ q ? 'Aucun dossier ne correspond à « ' ~ q ~ ' ».' : 'Aucun dossier. Cliquez sur « Nouveau dossier » pour commencer.' }}</td></tr>
+            <tr><td colspan="5" class="empty">{{ q ? 'Aucun dossier ne correspond à « ' ~ q ~ ' ».' : (is_granted('ROLE_ADMIN') ? 'Aucune société. Créez votre premier dossier.' : 'Aucune société accessible. Contactez votre administrateur pour obtenir une affectation.') }}</td></tr>
         {% endfor %}
         </tbody>
     </table>

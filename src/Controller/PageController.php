@@ -31,6 +31,7 @@ class PageController extends AbstractController
     #[Route('/aide/{page}', name: 'app_page_aide', requirements: ['page' => 'support|fiches-juridiques|manuel|faq'], methods: ['GET', 'POST'])]
     public function aide(Request $request, string $page): Response
     {
+        if (in_array($page, ['support', 'fiches-juridiques'], true)) { $this->denyAccessUnlessGranted('ROLE_ADMIN'); }
         return $this->registre($request, $page);
     }
 
@@ -88,6 +89,7 @@ class PageController extends AbstractController
     #[Route('/registre/{id}/pdf', name: 'app_registre_pdf', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function pdf(EntreeCabinet $entree, DocumentExporter $exporter): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $document = (new Document())->setTitre($entree->getTitre());
         $document->setContenu($this->renderView('pdf/registre.html.twig', ['entree' => $entree]));
         return new Response($exporter->pdf($document), 200, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store']);

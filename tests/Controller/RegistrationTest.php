@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 final class RegistrationTest extends WebTestCase
 {
-    public function testInscriptionEnAttente(): void
+    public function testInscriptionAutomatiqueSansAffectation(): void
     {
         $client = static::createClient();
         $email = 'inscription-'.bin2hex(random_bytes(6)).'@example.fr';
@@ -20,14 +20,15 @@ final class RegistrationTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $user = $em->getRepository(User::class)->findOneBy(['email'=>$email]);
         self::assertNotNull($user);
-        self::assertSame(['ROLE_PENDING'],$user->getRoles());
+        self::assertSame(['ROLE_USER'],$user->getRoles());
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user,'Test-Inscription-2026'));
         $crawler = $client->followRedirect();
         $client->submit($crawler->selectButton('Se connecter')->form(['_username'=>$email,'_password'=>'Test-Inscription-2026']));
-        self::assertResponseRedirects('/connexion');
-        $client->followRedirect();
-        self::assertSelectorTextContains('.flash-danger','validation');
+        self::assertResponseRedirects('/');
         $client->request('GET','/dossiers');
-        self::assertResponseRedirects();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.empty','Aucune société accessible');
+        $client->request('GET','/profil');
+        self::assertResponseStatusCodeSame(403);
     }
 }

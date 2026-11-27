@@ -2,12 +2,13 @@
 {% block title %}{{ fiche ? fiche.libelle : 'Nouvelle fiche' }}{% endblock %}
 {% block head %}
 <nav class="crumbs">
-    <a href="{{ path('app_fiche_index', {slug: slug}) }}">{{ type.pluriel }}</a><span>›</span>
+    <a href="{{ path('app_fiche_index', {slug: slug, dossier: dossier ? dossier.id : null}) }}">{{ type.pluriel }}</a><span>›</span>
     <strong>{{ fiche ? fiche.libelle : 'Nouvelle fiche' }}</strong>
 </nav>
 {% endblock %}
-{% block actions %}<a class="btn" href="{{ path('app_fiche_index', {slug: slug}) }}">Retour à la liste</a>{% endblock %}
+{% block actions %}<a class="btn" href="{{ path('app_fiche_index', {slug: slug, dossier: dossier ? dossier.id : null}) }}">Retour à la liste</a>{% endblock %}
 {% block body %}
+<p class="muted">{{ dossier ? dossier.raisonSociale : 'Fiche historique à rattacher' }}</p>
 <section class="card form-card">{{ form(form) }}</section>
 
 {% if fiche %}

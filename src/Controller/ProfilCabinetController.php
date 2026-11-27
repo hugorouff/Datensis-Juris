@@ -29,12 +29,14 @@ final class ProfilCabinetController extends AbstractController
     #[Route('/profil', name: 'app_profil', methods: ['GET', 'POST'])]
     public function index(Request $request, EntityManagerInterface $em, FormFactoryInterface $forms, UserPasswordHasherInterface $hasher, PreferencesCabinet $reglages): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $repo = $em->getRepository(EntreeCabinet::class);
         $profil = $repo->findOneBy(['rubrique' => 'gestion'], ['id' => 'DESC']);
         $preferences = $repo->findOneBy(['rubrique' => 'preferences'], ['id' => 'DESC']);
         $profilForm = $preferencesForm = $utilisateurForm = null;
         $edition = null;
         $utilisateurs = [];
+        $portefeuilles = [];
         if ($request->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_ADMIN'); }
         if ($this->isGranted('ROLE_ADMIN')) {
             $profilForm = $forms->createNamedBuilder('profil_client', FormType::class, $profil?->getDonnees(), ['action' => $this->generateUrl('app_profil').'#coordonnees'])
@@ -83,6 +85,9 @@ final class ProfilCabinetController extends AbstractController
                 }
             }
             $utilisateurForm->handleRequest($request);
+            if ($utilisateurForm->isSubmitted() && $edition && $edition->getId() === $this->getUser()?->getId() && !in_array('ROLE_ADMIN', $edition->getRoles(), true)) {
+                $utilisateurForm->addError(new \Symfony\Component\Form\FormError('Vous ne pouvez pas retirer vos propres droits d’administrateur global.'));
+            }
             if ($utilisateurForm->isSubmitted() && $utilisateurForm->isValid()) {
                 $motDePasse = (string) $utilisateurForm->get('plainPassword')->getData();
                 if ($motDePasse !== '') { $utilisateur->setPassword($hasher->hashPassword($utilisateur, $motDePasse)); }
@@ -92,6 +97,12 @@ final class ProfilCabinetController extends AbstractController
                 return $this->redirect($this->generateUrl('app_profil').'#equipe', Response::HTTP_SEE_OTHER);
             }
             $utilisateurs = $em->getRepository(User::class)->findBy([], ['nom' => 'ASC']);
+            $affectations = $em->getRepository(\App\Entity\Dossier::class)->createQueryBuilder('d')
+                ->select('d.id AS dossierId, d.raisonSociale AS societe, c.id AS utilisateurId')
+                ->innerJoin('d.collaborateurs', 'c')->orderBy('d.raisonSociale', 'ASC')->getQuery()->getArrayResult();
+            foreach ($affectations as $affectation) {
+                $portefeuilles[$affectation['utilisateurId']][] = $affectation;
+            }
         }
         $invalide = false;
         foreach ([$profilForm, $preferencesForm, $utilisateurForm] as $form) {
@@ -100,7 +111,7 @@ final class ProfilCabinetController extends AbstractController
         return $this->render('page/profil.html.twig', [
             'profil' => $profil?->getDonnees() ?? [], 'preferences' => $reglages->lire(),
             'profilForm' => $profilForm, 'preferencesForm' => $preferencesForm, 'utilisateurForm' => $utilisateurForm,
-            'utilisateurs' => $utilisateurs, 'edition' => $edition,
+            'utilisateurs' => $utilisateurs, 'edition' => $edition, 'portefeuilles' => $portefeuilles,
         ], new Response(status: $invalide ? 422 : 200));
     }
 }

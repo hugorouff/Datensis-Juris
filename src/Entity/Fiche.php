@@ -8,12 +8,17 @@ use Doctrine\ORM\Mapping as ORM;
 /** Fiche de la Base de données (personne physique/morale, organisme, banque). Champs dans "donnees". */
 #[ORM\Entity]
 #[ORM\Index(columns: ['type'])]
+#[ORM\Index(name: 'IDX_FICHE_DOSSIER', columns: ['dossier_id'])]
 class Fiche
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\ManyToOne(targetEntity: Dossier::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?Dossier $dossier = null;
 
     #[ORM\Column(length: 30, enumType: FicheType::class)]
     private FicheType $type;
@@ -33,6 +38,9 @@ class Fiche
         $this->type = $type;
         $this->updatedAt = new \DateTimeImmutable();
     }
+
+    public function getDossier(): ?Dossier { return $this->dossier; }
+    public function setDossier(?Dossier $dossier): static { $this->dossier = $dossier; return $this; }
 
     public function getId(): ?int { return $this->id; }
     public function getType(): FicheType { return $this->type; }

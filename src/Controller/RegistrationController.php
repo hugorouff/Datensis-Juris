@@ -27,12 +27,12 @@ final class RegistrationController extends AbstractController
             $email = mb_strtolower(trim($data['email']));
             $existing = $em->getRepository(User::class)->createQueryBuilder('u')->andWhere('LOWER(u.email) = :email')->setParameter('email',$email)->setMaxResults(1)->getQuery()->getOneOrNullResult();
             if (!$existing) {
-                $user = (new User())->setNom(trim($data['nom']))->setEmail($email)->setRoles(['ROLE_PENDING']);
+                $user = (new User())->setNom(trim($data['nom']))->setEmail($email)->setRoles(['ROLE_USER']);
                 $user->setPassword($hasher->hashPassword($user, $data['password']));
                 $em->persist($user);
                 try { $em->flush(); } catch (UniqueConstraintViolationException) { /* same response for concurrent duplicates */ }
             }
-            $this->addFlash('success', 'Si votre adresse est disponible, votre demande est enregistrée. Un administrateur doit valider votre compte avant la connexion.');
+            $this->addFlash('success', 'Si votre adresse est disponible, votre compte est créé. Connectez-vous ; un administrateur vous attribuera les sociétés sur lesquelles vous pouvez travailler.');
             return $this->redirectToRoute('app_login', [], 303);
         }
         return $this->render('security/register.html.twig', ['form'=>$form->createView()], new Response(status: $form->isSubmitted()?422:200));

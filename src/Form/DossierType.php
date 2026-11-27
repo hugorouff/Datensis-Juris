@@ -52,12 +52,17 @@ class DossierType extends AbstractType
             ])
             ->add('expertComptable', ChoiceType::class, ['label'=>'Êtes-vous l’expert-comptable ?', 'required'=>false, 'placeholder'=>'À préciser', 'choices'=>['Oui'=>true,'Non'=>false]])
             ->add('clientCabinet', ChoiceType::class, ['label'=>'Client du cabinet ?', 'required'=>false, 'placeholder'=>'À préciser', 'choices'=>['Oui'=>true,'Non'=>false]])
-            ->add('confidentiel', ChoiceType::class, ['label'=>'Dossier confidentiel ?', 'required'=>false, 'placeholder'=>'À préciser', 'choices'=>['Oui'=>true,'Non'=>false], 'help'=>'Les dossiers confidentiels sont réservés aux collaborateurs affectés et aux administrateurs.'])
+            ->add('confidentiel', ChoiceType::class, ['label'=>'Dossier confidentiel ?', 'required'=>false, 'placeholder'=>'À préciser', 'choices'=>['Oui'=>true,'Non'=>false], 'help'=>'Indicateur interne : tous les dossiers sont réservés aux collaborateurs affectés et aux administrateurs.'])
             ->add('save', SubmitType::class, ['label' => 'Enregistrer']);
+
+        if (!$options['gerer_acces']) {
+            $builder->remove('collaborateurs');
+            $builder->remove('confidentiel');
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Dossier::class]);
+        $resolver->setDefaults(['data_class' => Dossier::class, 'gerer_acces' => false]);
     }
 }
