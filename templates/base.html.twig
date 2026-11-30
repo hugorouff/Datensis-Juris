@@ -1,4 +1,5 @@
 {% import '_icons.html.twig' as i %}
+{% set juridique = app.user.hasLegalAccess %}
 {% set rt = app.request.attributes.get('_route')|default('') %}
 {% set rslug = app.request.attributes.get('slug') %}
 {% set rpage = app.request.attributes.get('page') %}
@@ -14,9 +15,10 @@
 <body>
 <div class="app">
     <aside class="sidebar">
-        <a class="brand" href="{{ path('app_dashboard') }}"><span class="datensis-mark" aria-hidden="true"></span><span class="juris-brand-name">Datensis Juris</span></a>
+        <a class="brand" href="{{ path(juridique ? 'app_dashboard' : 'app_profil') }}"><span class="datensis-mark" aria-hidden="true"></span><span class="juris-brand-name">Datensis Juris</span></a>
 
         <nav class="nav" aria-label="Navigation du cabinet">
+            {% if juridique %}
             <span class="nav-caption">PILOTER</span>
             {# --- Tableau de bord --- #}
             {% set g1 = rt in ['app_dashboard', 'app_section'] %}
@@ -35,7 +37,7 @@
             </a>
 
             <span class="nav-caption">ORGANISER</span>
-            {% if is_granted('ROLE_ADMIN') %}
+            {% if is_granted('ADMIN_JURIDIQUE') %}
             {% set g3 = rt starts with 'app_fiche' or rt starts with 'app_clause' %}
             <details name="navigation-cabinet" class="nav-group" {{ g3 ? 'open' }}>
                 <summary class="nav-item {{ g3 ? 'active' }}">{{ i.icon('folder') }}<span>Répertoire historique</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
@@ -48,9 +50,6 @@
                 </div>
             </details>
 
-            <a class="nav-item {{ rt == 'app_profil' or rt starts with 'app_page_compte' or rt starts with 'app_utilisateur' ? 'active' }}" href="{{ path('app_profil') }}">
-                {{ i.icon('user') }}<span>Administration et comptes</span>
-            </a>
             {% endif %}
 
             <span class="nav-caption">PRODUIRE</span>
@@ -59,7 +58,7 @@
                 <summary class="nav-item {{ g5 ? 'active' }}">{{ i.icon('tool') }}<span>Atelier & contrôles</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
                 <div class="nav-sub">
                     <a href="{{ path('app_outils_fec') }}" class="{{ rt == 'app_outils_fec' ? 'active' }}">Contrôle FEC</a>
-                    {% if is_granted('ROLE_ADMIN') %}
+                    {% if is_granted('ADMIN_JURIDIQUE') %}
                         <a href="{{ path('app_outils_transfert') }}" class="{{ rt == 'app_outils_transfert' ? 'active' }}">Transferts</a>
                         <a href="{{ path('app_outils_roles') }}" class="{{ rt == 'app_outils_roles' ? 'active' }}">Permissions</a>
                         <a href="{{ path('app_modele_index') }}" class="{{ rt starts with 'app_modele' ? 'active' }}">Modèles</a>
@@ -72,7 +71,7 @@
             <details name="navigation-cabinet" class="nav-group" {{ g6 ? 'open' }}>
                 <summary class="nav-item {{ g6 ? 'active' }}">{{ i.icon('help') }}<span>Ressources</span><span class="chev">{{ i.icon('chevron') }}</span></summary>
                 <div class="nav-sub">
-                    {% if is_granted('ROLE_ADMIN') %}
+                    {% if is_granted('ADMIN_JURIDIQUE') %}
                     <a href="{{ path('app_page_aide', {page: 'support'}) }}" class="{{ g6 and rpage == 'support' ? 'active' }}">Assistance</a>
                     <a href="{{ path('app_page_aide', {page: 'fiches-juridiques'}) }}" class="{{ g6 and rpage == 'fiches-juridiques' ? 'active' }}">Repères juridiques</a>
                     {% endif %}
@@ -80,20 +79,32 @@
                     <a href="{{ path('app_page_aide', {page: 'faq'}) }}" class="{{ g6 and rpage == 'faq' ? 'active' }}">FAQ</a>
                 </div>
             </details>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+            <span class="nav-caption">ADMINISTRATION</span>
+            <a class="nav-item {{ rt == 'app_profil' or rt starts with 'app_page_compte' or rt starts with 'app_utilisateur' ? 'active' }}" href="{{ path('app_profil') }}">
+                {{ i.icon('user') }}<span>Gestion des comptes</span>
+            </a>
+            <a class="nav-item {{ rt == 'app_notifications_inscription' ? 'active' }}" href="{{ path('app_notifications_inscription') }}">{{ i.icon('user') }}<span>Notifications</span></a>
+            {% endif %}
         </nav>
     </aside>
 
     <div class="main">
-        <header class="topbar"><span class="topbar-label">VOTRE ESPACE DE TRAVAIL</span>
+        <header class="topbar"><span class="topbar-label">{{ juridique ? "VOTRE ESPACE DE TRAVAIL" : "ADMINISTRATION DES COMPTES" }}</span>
+            {% if juridique %}
             <form class="search" action="{{ path('app_dossier_index') }}" method="get" role="search">
                 {{ i.icon('search') }}
                 <input type="search" name="q" placeholder="Rechercher un dossier…" value="{{ app.request.query.get('q') }}">
             </form>
+            {% endif %}
 
             <div class="topbar-right">
+                {% if juridique %}
                 {% set nb = nb_points_attention() %}
                 {% if nb > 0 %}
                     <a class="pill pill-danger" href="{{ path('app_section', {slug: 'points-d-attention'}) }}">{{ nb }} point{{ nb > 1 ? 's' }} d’attention</a>
+                {% endif %}
                 {% endif %}
                 {% if is_granted('ROLE_ADMIN') %}<a class="pill" href="{{ path('app_notifications_inscription') }}">Notifications ({{ nb_notifications_inscription() }})</a>{% endif %}
                 <span class="user"><span class="avatar">{{ app.user.initiales }}</span>{{ app.user.nom }} · {{ app.user.roleLabels|join(' / ') }}</span>

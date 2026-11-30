@@ -18,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Administration des types de mission et des modèles de documents. */
 #[Route('/modeles')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ADMIN_JURIDIQUE')]
 class ModeleController extends AbstractController
 {
     public function __construct(

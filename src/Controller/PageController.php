@@ -31,7 +31,7 @@ class PageController extends AbstractController
     #[Route('/aide/{page}', name: 'app_page_aide', requirements: ['page' => 'support|fiches-juridiques|manuel|faq'], methods: ['GET', 'POST'])]
     public function aide(Request $request, string $page): Response
     {
-        if (in_array($page, ['support', 'fiches-juridiques'], true)) { $this->denyAccessUnlessGranted('ROLE_ADMIN'); }
+        if (in_array($page, ['support', 'fiches-juridiques'], true)) { $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE'); }
         return $this->registre($request, $page);
     }
 
@@ -39,7 +39,7 @@ class PageController extends AbstractController
     {
         $configuration = false;
         $lecture = in_array($page, ['manuel', 'faq'], true);
-        $ecriture = !$lecture && ($page === 'support' || $this->isGranted('ROLE_ADMIN'));
+        $ecriture = !$lecture && ($page === 'support' || $this->isGranted('ADMIN_JURIDIQUE'));
         $entrees = $this->em->getRepository(EntreeCabinet::class)->findBy(['rubrique' => $page], ['id' => 'DESC']);
         $courante = $modification;
         $form = null;
@@ -66,7 +66,7 @@ class PageController extends AbstractController
     #[Route('/registre/{id}/modifier', name: 'app_registre_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function modifier(Request $request, EntreeCabinet $entree): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
         if (!in_array($entree->getRubrique(), ['support', 'fiches-juridiques'], true)) {
             return $this->redirect($this->generateUrl('app_profil').($entree->getRubrique() === 'preferences' ? '#preferences' : '#coordonnees'));
         }
@@ -76,7 +76,7 @@ class PageController extends AbstractController
     #[Route('/registre/{id}/statut', name: 'app_registre_statut', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function statut(Request $request, EntreeCabinet $entree): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
         if (!in_array($entree->getRubrique(), ['support', 'fiches-juridiques'], true)) { return $this->redirectToRoute('app_profil'); }
         $statut = (string) $request->request->get('statut');
         if ($this->isCsrfTokenValid('registre-'.$entree->getId(), (string) $request->request->get('_token')) && in_array($statut, ['À traiter', 'En cours', 'Terminé', 'Annulé'], true)) {
@@ -89,7 +89,7 @@ class PageController extends AbstractController
     #[Route('/registre/{id}/pdf', name: 'app_registre_pdf', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function pdf(EntreeCabinet $entree, DocumentExporter $exporter): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
         $document = (new Document())->setTitre($entree->getTitre());
         $document->setContenu($this->renderView('pdf/registre.html.twig', ['entree' => $entree]));
         return new Response($exporter->pdf($document), 200, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store']);

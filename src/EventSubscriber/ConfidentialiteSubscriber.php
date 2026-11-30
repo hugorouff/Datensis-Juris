@@ -27,7 +27,7 @@ final class ConfidentialiteSubscriber implements EventSubscriberInterface
         $filtres = $this->em->getFilters();
         if ($filtres->isEnabled('dossiers_confidentiels')) { $filtres->disable('dossiers_confidentiels'); }
         $user = $this->security->getUser();
-        if ($user instanceof User && !$this->security->isGranted('ROLE_ADMIN')) {
+        if ($user instanceof User && !$this->security->isGranted('ADMIN_JURIDIQUE')) {
             $filtres->enable('dossiers_confidentiels')->setParameter('utilisateur', $user->getId());
         }
     }
@@ -35,7 +35,7 @@ final class ConfidentialiteSubscriber implements EventSubscriberInterface
     public function verifier(ControllerArgumentsEvent $event): void
     {
         $user = $this->security->getUser();
-        if (!$user instanceof User || $this->security->isGranted('ROLE_ADMIN')) { return; }
+        if (!$user instanceof User || $this->security->isGranted('ADMIN_JURIDIQUE')) { return; }
         foreach ($event->getArguments() as $objet) {
             $dossier = match (true) {
                 $objet instanceof Dossier => $objet,

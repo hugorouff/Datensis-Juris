@@ -16,7 +16,9 @@ final class GenerationSciTest extends WebTestCase
         $mission = $em->getRepository(Mission::class)->findOneBy(['titre'=>'Approbation des comptes - 30/06/2025 — reprise SCI']);
         self::assertNotNull($mission, 'Installez le modèle sur la base de test.');
         $id=$mission->getId();
-        $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']));
+        $admin = $em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
+        $client->loginUser($admin);
         $crawler = $client->request('GET','/missions/'.$id.'/questionnaire');
         $form = $crawler->selectButton('Enregistrer et générer les documents')->form([
             'form[total_bilan]'=>'100', 'form[balance_mode]'=>'Saisie manuelle',

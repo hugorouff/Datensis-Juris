@@ -24,7 +24,9 @@ final class PreferencesFonctionnellesTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $entree = (new EntreeCabinet())->setRubrique('preferences')->setTitre('Préférences test')->setDonnees(PreferencesCabinet::DEFAUTS);
         $em->persist($entree); $em->flush(); $this->preferencesId = $entree->getId();
-        $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']));
+        $admin = $em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
+        $client->loginUser($admin);
         return [$client, $em];
     }
 

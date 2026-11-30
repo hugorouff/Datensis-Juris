@@ -18,7 +18,7 @@
     {{ form(form) }}
 </section>
 
-{% if dossier and is_granted('ROLE_ADMIN') %}
+{% if dossier and is_granted('ADMIN_JURIDIQUE') %}
 <form class="danger-zone" method="post" action="{{ path('app_dossier_delete', {id: dossier.id}) }}" data-turbo-confirm="Supprimer définitivement ce dossier, ses missions et ses documents ?">
     <input type="hidden" name="_token" value="{{ csrf_token('delete-dossier-' ~ dossier.id) }}">
     <button class="btn btn-ghost-danger" type="submit">Supprimer ce dossier</button>

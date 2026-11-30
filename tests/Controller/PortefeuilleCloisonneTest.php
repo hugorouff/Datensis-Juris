@@ -13,7 +13,7 @@ final class PortefeuilleCloisonneTest extends WebTestCase
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $suffix = bin2hex(random_bytes(5));
-        $admin = (new User())->setNom('Administrateur global')->setEmail('admin-'.$suffix.'@example.fr')->setRoles(['ROLE_ADMIN'])->setPassword('unused');
+        $admin = (new User())->setNom('Administrateur global')->setEmail('admin-'.$suffix.'@example.fr')->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET'])->setPassword('unused');
         $collab = (new User())->setNom('Collaborateur')->setEmail('collab-'.$suffix.'@example.fr')->setRoles(['ROLE_USER'])->setPassword('unused');
         $a = (new Dossier())->setRaisonSociale('SOCIETE-A-'.$suffix)->addCollaborateur($collab);
         $b = (new Dossier())->setRaisonSociale('SOCIETE-B-'.$suffix)->setConfidentiel(false);

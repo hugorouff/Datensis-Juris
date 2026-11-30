@@ -9,6 +9,7 @@ use App\Form\PreferencesType;
 use App\Service\PreferencesCabinet;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -26,18 +27,21 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 final class ProfilCabinetController extends AbstractController
 {
     #[Route('/profil', name: 'app_profil', methods: ['GET', 'POST'])]
-    public function index(Request $request, EntityManagerInterface $em, FormFactoryInterface $forms, PreferencesCabinet $reglages): Response
+    public function index(Request $request, EntityManagerInterface $em, FormFactoryInterface $forms, PreferencesCabinet $reglages, Security $security): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $gestionJuridique = $this->isGranted('ADMIN_JURIDIQUE');
+        if (!$gestionJuridique && ($request->request->has('profil_client') || $request->request->has('preferences'))) { throw $this->createAccessDeniedException(); }
         $repo = $em->getRepository(EntreeCabinet::class);
-        $profil = $repo->findOneBy(['rubrique' => 'gestion'], ['id' => 'DESC']);
-        $preferences = $repo->findOneBy(['rubrique' => 'preferences'], ['id' => 'DESC']);
+        $profil = !$gestionJuridique ? null : $repo->findOneBy(['rubrique' => 'gestion'], ['id' => 'DESC']);
+        $preferences = !$gestionJuridique ? null : $repo->findOneBy(['rubrique' => 'preferences'], ['id' => 'DESC']);
         $profilForm = $preferencesForm = $utilisateurForm = null;
         $edition = null;
         $utilisateurs = [];
         $portefeuilles = [];
         if ($request->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_ADMIN'); }
         if ($this->isGranted('ROLE_ADMIN')) {
+            if ($gestionJuridique) {
             $profilForm = $forms->createNamedBuilder('profil_client', FormType::class, $profil?->getDonnees(), ['action' => $this->generateUrl('app_profil').'#coordonnees'])
                 ->add('cabinet', TextType::class, ['label' => 'Nom du cabinet', 'constraints' => [new NotBlank()]])
                 ->add('adresse', TextareaType::class, ['label' => 'Adresse', 'required' => false])
@@ -50,6 +54,7 @@ final class ProfilCabinetController extends AbstractController
             if ($optionsPreferences['numerotation'] === null) { $optionsPreferences['numerotation'] = array_values($reglages->modelesNumerotes()); }
             else { $optionsPreferences['numerotation'] = array_values(array_intersect((array) $optionsPreferences['numerotation'], array_values($reglages->modelesNumerotes()))); }
             $preferencesForm = $forms->createNamed('preferences', PreferencesType::class, $optionsPreferences, ['action'=>$this->generateUrl('app_profil').'#preferences']);
+            }
             if ($request->query->getInt('utilisateur') > 0) {
                 $edition = $em->find(User::class, $request->query->getInt('utilisateur')) ?? throw $this->createNotFoundException('Utilisateur introuvable.');
             }
@@ -63,6 +68,7 @@ final class ProfilCabinetController extends AbstractController
                 ]);
             }
             foreach ([['gestion', $profil, $profilForm, 'coordonnees'], ['preferences', $preferences, $preferencesForm, 'preferences']] as [$rubrique, $entree, $form, $ancre]) {
+                if (!$form) { continue; }
                 $form->handleRequest($request);
                 if ($form->isSubmitted() && $form->isValid()) {
                     $data = $form->getData();
@@ -92,15 +98,18 @@ final class ProfilCabinetController extends AbstractController
                 $choix = $utilisateurForm->get('roles')->getData();
                 $edition->setRoles($soiMeme ? array_merge(['ROLE_ADMIN'], $choix ?? []) : [$choix]);
                 $em->flush();
+                if ($soiMeme) { $security->login($edition, 'form_login', 'main'); }
                 $this->addFlash('success', 'Rôles enregistrés. Aucun mot de passe modifié.');
                 return $this->redirect($this->generateUrl('app_profil').'#equipe', Response::HTTP_SEE_OTHER);
             }
             $utilisateurs = $em->getRepository(User::class)->findBy([], ['nom' => 'ASC']);
+            if ($gestionJuridique) {
             $affectations = $em->getRepository(\App\Entity\Dossier::class)->createQueryBuilder('d')
                 ->select('d.id AS dossierId, d.raisonSociale AS societe, c.id AS utilisateurId')
                 ->innerJoin('d.collaborateurs', 'c')->orderBy('d.raisonSociale', 'ASC')->getQuery()->getArrayResult();
             foreach ($affectations as $affectation) {
                 $portefeuilles[$affectation['utilisateurId']][] = $affectation;
+            }
             }
         }
         $invalide = false;
@@ -108,7 +117,7 @@ final class ProfilCabinetController extends AbstractController
             if ($form?->isSubmitted() && !$form->isValid()) { $invalide = true; }
         }
         return $this->render('page/profil.html.twig', [
-            'profil' => $profil?->getDonnees() ?? [], 'preferences' => $reglages->lire(),
+            'profil' => $profil?->getDonnees() ?? [], 'preferences' => $gestionJuridique ? $reglages->lire() : [], 'gestionJuridique' => $gestionJuridique,
             'profilForm' => $profilForm, 'preferencesForm' => $preferencesForm, 'utilisateurForm' => $utilisateurForm,
             'utilisateurs' => $utilisateurs, 'edition' => $edition, 'portefeuilles' => $portefeuilles,
         ], new Response(status: $invalide ? 422 : 200));

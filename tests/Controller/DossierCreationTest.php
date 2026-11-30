@@ -44,7 +44,9 @@ final class DossierCreationTest extends WebTestCase
             'biens_tva'=>[['reference'=>'BIEN-01','adresse'=>'23 RUE DU GÉNÉRAL DE GAULLE SAINT-AVERTIN','option'=>'Oui']],
         ]);
         $em->persist($mission); $em->flush(); $id=$mission->getId();
-        $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']));
+        $admin = $em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
+        $client->loginUser($admin);
         $avant=$em->getRepository(Document::class)->count([]);
         $modelesAvant=$em->getRepository(DocumentModele::class)->count([]);
         $client->request('GET','/missions/'.$id.'/apercus.json');

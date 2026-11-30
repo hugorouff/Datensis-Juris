@@ -54,6 +54,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function hasLegalAccess(): bool
+    {
+        return in_array('ROLE_USER', $this->getRoles(), true) || in_array('ROLE_CHEF_CABINET', $this->getRoles(), true);
+    }
+
     public function getAssignedRoles(): array { return $this->getRoles(); }
     public function setAssignedRoles(array $roles): static { return $this->setRoles($roles); }
 

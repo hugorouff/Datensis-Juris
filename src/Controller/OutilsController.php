@@ -49,7 +49,7 @@ class OutilsController extends AbstractController
 
     /** Transfert de portefeuille : reprend les dossiers d'un collaborateur pour un autre. */
     #[Route('/transfert-de-portefeuille', name: 'app_outils_transfert', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('ADMIN_JURIDIQUE')]
     public function transfert(Request $request, EntityManagerInterface $em): Response
     {
         $options = ['class' => User::class, 'choice_label' => 'nom', 'placeholder' => '— Choisir —', 'constraints' => [new NotBlank()]];

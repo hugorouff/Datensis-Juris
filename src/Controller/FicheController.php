@@ -105,7 +105,7 @@ class FicheController extends AbstractController
             ChampsFormulaire::ajouter($builder, $champ, false, $dossier);
         }
         if (!$dossier && $fiche) {
-            $this->denyAccessUnlessGranted('ROLE_ADMIN');
+            $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
             $builder->add('rattachement', EntityType::class, ['class' => Dossier::class, 'choice_label' => 'raisonSociale', 'label' => 'Rattacher à une société', 'mapped' => false, 'required' => false, 'placeholder' => '— Fiche historique non rattachée —']);
         }
         if (in_array($type, [FicheType::PERSONNE_PHYSIQUE, FicheType::PERSONNE_MORALE], true)) {
@@ -152,11 +152,11 @@ class FicheController extends AbstractController
     {
         $id = $request->query->getInt('dossier');
         if (!$id) {
-            $this->denyAccessUnlessGranted('ROLE_ADMIN');
+            $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
             return null;
         }
         $dossier = $this->em->find(Dossier::class, $id) ?? throw $this->createNotFoundException();
-        if (!$this->isGranted('ROLE_ADMIN')) {
+        if (!$this->isGranted('ADMIN_JURIDIQUE')) {
             $idUtilisateur = $this->getUser()?->getId();
             if (!$dossier->getCollaborateurs()->exists(static fn ($key, $u) => $u->getId() === $idUtilisateur)) {
                 throw $this->createNotFoundException();

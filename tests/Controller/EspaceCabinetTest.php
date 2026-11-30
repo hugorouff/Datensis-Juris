@@ -14,6 +14,7 @@ final class EspaceCabinetTest extends WebTestCase
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $admin = $em->getRepository(User::class)->findOneBy(['email' => 'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
         self::assertNotNull($admin);
         $client->loginUser($admin);
         foreach (['/aide/support','/aide/fiches-juridiques','/aide/manuel','/aide/faq'] as $url) {

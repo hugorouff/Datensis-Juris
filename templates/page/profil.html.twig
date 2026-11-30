@@ -1,10 +1,12 @@
 {% extends 'base.html.twig' %}
-{% block title %}Profil client{% endblock %}
-{% block heading %}Profil client{% endblock %}
+{% block title %}Gestion des comptes{% endblock %}
+{% block heading %}Gestion des comptes{% endblock %}
 {% block body %}
-<p class="muted profil-intro">Les coordonnées du cabinet, votre équipe et les préférences générales, au même endroit.</p>
-<nav class="profil-reperes" aria-label="Rubriques du profil"><a href="#coordonnees">Coordonnées</a>{% if is_granted('ROLE_ADMIN') %}<a href="#equipe">Utilisateurs</a>{% endif %}<a href="#preferences">Préférences générales</a></nav>
+<p class="muted profil-intro">Gérez les comptes et leurs rôles. Aucun mot de passe ne peut être modifié ici.</p>
+{% if not app.user.hasLegalAccess %}<section class="card"><h2>Mon espace administrateur</h2><p>Ajoutez le rôle Collaborateur ou Chef de cabinet à votre compte pour afficher les fonctionnalités juridiques.</p><a class="btn btn-primary" href="{{ path('app_profil', {utilisateur: app.user.id}) }}#equipe">Modifier mes rôles</a></section>{% endif %}
+<nav class="profil-reperes" aria-label="Rubriques du profil"><a href="#equipe">Utilisateurs</a>{% if gestionJuridique %}<a href="#coordonnees">Coordonnées</a><a href="#preferences">Préférences générales</a>{% endif %}</nav>
 <div class="profil-layout">
+{% if gestionJuridique %}
     <section id="coordonnees" class="card profil-section">
         <span class="eyebrow">LE CABINET</span><h2>Coordonnées du client</h2>
         {% if profilForm %}<div class="form-card">{{ form_start(profilForm) }}{{ form_errors(profilForm) }}{% for champ in ['cabinet','adresse','email','telephone'] %}{{ form_row(profilForm[champ]) }}{% endfor %}<h3>Logo des documents PDF</h3>{% if preferences.logo %}<img class="preferences-logo" src="{{ preferences.logo }}" alt="Logo actuel">{% endif %}{{ form_row(profilForm.logo_fichier) }}{{ form_row(profilForm.supprimer_logo) }}<p class="muted">PNG ou JPEG, 2 Mo et 800 × 800 pixels maximum. Enregistrez avant de consulter l’aperçu.</p>{{ form_row(profilForm.save) }}{{ form_end(profilForm) }}<p><a class="btn btn-sm" href="{{ path('app_preferences_apercu') }}" target="_blank" rel="noopener">Aperçu PDF</a></p></div>
@@ -15,10 +17,11 @@
         {% if preferencesForm %}{% include 'page/_preferences.html.twig' %}
         {% else %}<dl class="defs"><div><dt>Format Word</dt><dd>{{ preferences.word ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Format HTML</dt><dd>{{ preferences.html ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Présentation</dt><dd>{{ preferences.presentation }}</dd></div><div><dt>En-tête</dt><dd>{{ preferences.entete|default('Non renseigné')|nl2br }}</dd></div><div><dt>Pied de page</dt><dd>{{ preferences.pied|default('Non renseigné')|nl2br }}</dd></div></dl>{% endif %}
     </section>
+    {% endif %}
     {% if is_granted('ROLE_ADMIN') %}<section id="equipe" class="card profil-section profil-equipe">
         <span class="eyebrow">LES ACCÈS</span><h2>Utilisateurs du cabinet</h2>
-        <div class="profil-users-grid"><div class="profil-users-list"><table class="table table-rows"><thead><tr><th>Utilisateur</th><th>Adresse mail</th><th>Droits</th><th>Sociétés accessibles</th><th></th></tr></thead><tbody>
-        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ u.roleLabels|join(' · ') }}</span></td><td>{% if 'ROLE_ADMIN' in u.roles %}Toutes{% else %}{% for d in portefeuilles[u.id]|default([]) %}<div><a href="{{ path('app_dossier_edit',{id:d.dossierId}) }}">{{ d.societe }}</a></div>{% else %}<span class="muted">Aucune affectation</span>{% endfor %}{% endif %}</td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
+        <div class="profil-users-grid"><div class="profil-users-list"><table class="table table-rows"><thead><tr><th>Utilisateur</th><th>Adresse mail</th><th>Droits</th>{% if gestionJuridique %}<th>Sociétés accessibles</th>{% endif %}<th></th></tr></thead><tbody>
+        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ u.roleLabels|join(' · ') }}</span></td>{% if gestionJuridique %}<td>{% if 'ROLE_ADMIN' in u.roles and 'ROLE_CHEF_CABINET' in u.roles %}Toutes{% else %}{% for d in portefeuilles[u.id]|default([]) %}<div><a href="{{ path('app_dossier_edit',{id:d.dossierId}) }}">{{ d.societe }}</a></div>{% else %}<span class="muted">Aucune affectation</span>{% endfor %}{% endif %}</td>{% endif %}<td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
         </tbody></table></div><div class="form-card profil-user-form">
             {% if utilisateurForm %}
             <h3>Rôles de {{ edition.nom }}</h3>
@@ -29,5 +32,5 @@
         </div></div>
     </section>{% endif %}
 </div>
-{% if not profilForm %}<p class="muted">Un administrateur du cabinet peut modifier ces informations et gérer les utilisateurs.</p>{% endif %}
+
 {% endblock %}

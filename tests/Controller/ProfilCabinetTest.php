@@ -14,7 +14,9 @@ final class ProfilCabinetTest extends WebTestCase
     {
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']));
+        $admin = $em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
+        $client->loginUser($admin);
         $crawler = $client->request('GET', '/profil');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#coordonnees form[name="profil_client"]');
@@ -61,7 +63,9 @@ final class ProfilCabinetTest extends WebTestCase
     {
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $client->loginUser($em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']));
+        $admin = $em->getRepository(User::class)->findOneBy(['email'=>'admin@exemple.fr']);
+        $admin->setRoles(['ROLE_ADMIN','ROLE_CHEF_CABINET']); $em->flush();
+        $client->loginUser($admin);
         foreach (['gestion','commandes','factures','credits','connecteurs','preferences'] as $page) {
             $client->request('GET', '/compte/'.$page);
             self::assertResponseRedirects('/profil#'.($page === 'preferences' ? 'preferences' : 'coordonnees'));

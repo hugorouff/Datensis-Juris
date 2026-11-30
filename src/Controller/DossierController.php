@@ -99,14 +99,14 @@ class DossierController extends AbstractController
     #[Route('/nouveau', name: 'app_dossier_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences): Response
     {
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_CHEF_CABINET')) { throw $this->createAccessDeniedException(); }
+        if (!$this->isGranted('ADMIN_JURIDIQUE') && !$this->isGranted('ROLE_CHEF_CABINET')) { throw $this->createAccessDeniedException(); }
         $dossier = new Dossier();
         $preferences->appliquerDossier($dossier);
         if ($this->getUser() instanceof User) {
             $dossier->addCollaborateur($this->getUser());
         }
 
-        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ROLE_ADMIN')]);
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -196,7 +196,7 @@ class DossierController extends AbstractController
     #[Route('/{id}/modifier', name: 'app_dossier_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, Dossier $dossier, EntityManagerInterface $em): Response
     {
-        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ROLE_ADMIN')]);
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -212,7 +212,7 @@ class DossierController extends AbstractController
     #[Route('/{id}/supprimer', name: 'app_dossier_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Dossier $dossier, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ADMIN_JURIDIQUE');
         if ($this->isCsrfTokenValid('delete-dossier-'.$dossier->getId(), (string) $request->request->get('_token'))) {
             if ($em->getRepository(Fiche::class)->count(['dossier' => $dossier]) > 0) {
                 $this->addFlash('danger', 'Ce dossier contient des fiches juridiques. Conservez-le ou retirez ses fiches avant suppression.');

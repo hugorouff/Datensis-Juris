@@ -6,7 +6,7 @@
 <section class="card">
     <div class="card-head"><h2>Choisissez un modèle</h2></div>
     {% if modeles is empty %}
-        <p class="empty">Aucun modèle actif. {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('app_modele_new') }}">Créer un modèle</a>{% endif %}</p>
+        <p class="empty">Aucun modèle actif. {% if is_granted('ADMIN_JURIDIQUE') %}<a href="{{ path('app_modele_new') }}">Créer un modèle</a>{% endif %}</p>
     {% else %}
         <ul class="choices">
             {% for m in modeles %}
