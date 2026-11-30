@@ -97,7 +97,7 @@ class DossierController extends AbstractController
     }
 
     #[Route('/nouveau', name: 'app_dossier_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences): Response
+    public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences, \App\Service\FecMissions $missionsFec): Response
     {
         if (!$this->isGranted('ADMIN_JURIDIQUE') && !$this->isGranted('ROLE_CHEF_CABINET')) { throw $this->createAccessDeniedException(); }
         $session = $request->getSession();
@@ -128,6 +128,12 @@ class DossierController extends AbstractController
         }
         // Le formulaire métier conserve ses contrôles et les autorisations existantes.
         $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE'), 'action'=>$this->generateUrl('app_dossier_new', $token !== '' ? ['fec'=>$token] : [])]);
+        if ($fec !== null) {
+            $form->add('creer_missions_fec', \Symfony\Component\Form\Extension\Core\Type\CheckboxType::class, [
+                'mapped'=>false,'required'=>false,'data'=>true,'priority'=>1,
+                'label'=>'Créer automatiquement la mission annuelle adaptée et ses projets de documents',
+                'help'=>'Les projets restent à contrôler. Aucun acte n’est signé ni transmis automatiquement.']);
+        }
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -135,14 +141,22 @@ class DossierController extends AbstractController
                 $form->addError(new \Symfony\Component\Form\FormError('Le SIREN et la clôture doivent correspondre au FEC importé.'));
             } else {
                 $em->persist($dossier);
+                $bilan = null;
                 if ($fec !== null) {
                     $fiche = new \App\Entity\FecSynthese($dossier, new \DateTimeImmutable($fec['cloture']));
                     $fiche->setDonnees($fec);
                     $em->persist($fiche);
+                    if ($form->get('creer_missions_fec')->getData()) {
+                        $modeles = $missionsFec->recommande($dossier);
+                        if ($modeles) { $bilan = $missionsFec->preparer($dossier,$fec,$modeles); }
+                        else { $this->addFlash('warning','Aucun modèle annuel spécifique disponible pour cette forme. Choisissez les missions depuis la synthèse FEC.'); }
+                    }
                 }
                 $em->flush();
+                if ($bilan !== null) { $this->addFlash('success', \App\Service\FecMissions::message($bilan)); }
                 if ($fec !== null) { $session->remove('fec_creation'); }
                 $this->addFlash('success', $fec !== null ? 'Dossier créé et synthèse FEC enregistrée. Vérifiez les données avant génération des actes.' : 'Dossier créé sans FEC. Vous pouvez l’importer ultérieurement.');
+                if (count($bilan['missions'] ?? []) === 1) { return $this->redirectToRoute('app_mission_show',['id'=>$bilan['missions'][0]->getId()],303); }
                 return $this->redirectToRoute('app_dossier_fec', ['id' => $dossier->getId()], 303);
             }
         }

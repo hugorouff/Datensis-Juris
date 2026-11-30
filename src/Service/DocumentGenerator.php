@@ -83,6 +83,9 @@ final class DocumentGenerator
                     $description = null;
                 }
 
+                if (!empty($mission->getReponses()['_fec_source']) && $mission->getStatut() === \App\Enum\MissionStatut::A_COMPLETER) {
+                    $contenu = '<p><strong>PROJET NON VALIDÉ — données FEC et informations juridiques à contrôler.</strong></p>'.$contenu;
+                }
                 $doc->setTitre($titre)
                     ->setDescription($description)
                     ->setGroupe((string) ($def['groupe'] ?? 'Documents'))
@@ -106,7 +109,11 @@ final class DocumentGenerator
     private function definitions(Mission $mission): array
     {
         $m = $mission->getModele();
-        return $m && DossierCreation::actif($m) ? DossierCreation::documents($m) : ($m?->getDocuments() ?? []);
+        $definitions = $m && DossierCreation::actif($m) ? DossierCreation::documents($m) : ($m?->getDocuments() ?? []);
+        if (ParcoursAnnuel::actif($m) && !empty($mission->getReponses()['_fec_source']) && !in_array(FecMissions::DOCUMENT_SYNTHESE,array_column($definitions,'modele'),true)) {
+            $definitions[] = ['modele'=>FecMissions::DOCUMENT_SYNTHESE,'groupe'=>'Synthèse et contrôles FEC'];
+        }
+        return $definitions;
     }
 
     private function applicable(array $def, array $d): bool
@@ -160,7 +167,17 @@ final class DocumentGenerator
                     $projets[$cle] = $existants[$cle];
                     continue;
                 }
-                $projets[$cle] = (new Document())->setMission($mission)->setCle($cle)->setGroupe($def['groupe'] ?? 'Documents')->setTitre($this->rendre($m->getTitre(), $vars, false))->setContenu($this->contenu($m, $vars));
+                try {
+                    $titre = $this->rendre($m->getTitre(), $vars, false);
+                    $contenu = $this->contenu($m, $vars);
+                } catch (TwigError $e) {
+                    $titre = $m->getCode();
+                    $contenu = '<p>Modèle à corriger : '.htmlspecialchars($e->getRawMessage()).'</p>';
+                }
+                if (!empty($mission->getReponses()['_fec_source']) && $mission->getStatut() === \App\Enum\MissionStatut::A_COMPLETER) {
+                    $contenu = '<p><strong>PROJET NON VALIDÉ — données FEC et informations juridiques à contrôler.</strong></p>'.$contenu;
+                }
+                $projets[$cle] = (new Document())->setMission($mission)->setCle($cle)->setGroupe($def['groupe'] ?? 'Documents')->setTitre($titre)->setContenu($contenu);
             }
         }
         foreach ($existants as $cle => $doc) {

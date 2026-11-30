@@ -45,5 +45,9 @@
     </form>
 </div>
 
+{% if mission.reponses._fec_source|default(null) %}
+<div class="flash flash-warning" role="status">Mission préremplie depuis le FEC du {{ mission.reponses._fec_source.cloture|date('d/m/Y') }}. Contrôlez les montants et les informations juridiques avant validation.</div>
+{% endif %}
+{% if mission.statut.value not in ['terminee','annulee'] %}<p><a class="btn btn-sm" href="{{ path('app_mission_fec_completer',{id:mission.id}) }}">Compléter les champs vides depuis un FEC</a></p>{% endif %}
 {% block tab %}{% endblock %}
 {% endblock %}

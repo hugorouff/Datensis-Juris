@@ -12,7 +12,7 @@ final class FecImport
         $cloture = $this->date($m[2]);
         $h = fopen($path, 'rb');
         if (!$h) { throw new \InvalidArgumentException('Fichier illisible.'); }
-        $comptes = []; $lignes = 0; $debit = 0; $credit = 0; $debut = null; $fin = null;
+        $comptes = []; $lignes = 0; $debit = 0; $credit = 0; $debut = null; $fin = null; $ouverture = null;
         try {
             $head = preg_replace('/^\xEF\xBB\xBF/', '', rtrim((string) fgets($h, 65537), "\r\n"));
             $sep = str_contains($head, "\t") ? "\t" : '|';
@@ -29,6 +29,7 @@ final class FecImport
                 if (count($c) !== count($cols)) { throw new \InvalidArgumentException('Nombre de colonnes invalide à la ligne '.($lignes+1).'.'); }
                 $date = $this->date(trim($c[3]));
                 if ($date > $cloture) { throw new \InvalidArgumentException('Écriture postérieure à la clôture du fichier.'); }
+                if (preg_match('/^(AN|ANO|ANOUV|A-N)$/iD', trim($c[0]))) { $ouverture = $ouverture === null ? $date : min($ouverture, $date); }
                 $debut = $debut === null ? $date : min($debut, $date); $fin = $fin === null ? $date : max($fin, $date);
                 $num = trim($c[4]);
                 if (!preg_match('/^\d{3}[A-Za-z0-9._-]{0,37}$/D', $num)) { throw new \InvalidArgumentException('Compte non reconnu à la ligne '.($lignes+1).'.'); }
@@ -59,7 +60,7 @@ final class FecImport
         }
         $indicateurs['resultat_calcule'] = $indicateurs['produits_7'] - $indicateurs['charges_6'];
         ksort($comptes, SORT_STRING);
-        return ['siren'=>$m[1],'cloture'=>$cloture,'debut'=>$debut,'fin'=>$fin,'lignes'=>$lignes,'debit'=>$debit,'credit'=>$credit,'indicateurs'=>$indicateurs,'comptes'=>array_values($comptes),'sha256'=>hash_file('sha256',$path),'importe_le'=>(new \DateTimeImmutable())->format(DATE_ATOM)];
+        return ['siren'=>$m[1],'cloture'=>$cloture,'debut'=>$debut,'ouverture_identifiee'=>$ouverture === $debut ? $ouverture : null,'fin'=>$fin,'lignes'=>$lignes,'debit'=>$debit,'credit'=>$credit,'indicateurs'=>$indicateurs,'comptes'=>array_values($comptes),'sha256'=>hash_file('sha256',$path),'importe_le'=>(new \DateTimeImmutable())->format(DATE_ATOM)];
     }
     private function date(string $s): string
     {

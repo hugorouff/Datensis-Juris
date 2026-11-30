@@ -1,0 +1,7 @@
+{% extends 'mission/base.html.twig' %}
+{% block tab %}
+<section class="card form-card"><h2>Compléter le questionnaire depuis un FEC</h2>
+<p>Choisissez un exercice déjà importé dans cette société. Seuls les champs vides sont complétés ; les réponses non vides et les actes enregistrés restent inchangés. Pour les missions non annuelles, seules les données d’identité compatibles sont proposées.</p>
+{% if disponibles %}{{ form(form, {attr:{'data-turbo':'false'}}) }}{% else %}<div class="flash flash-warning">Aucun FEC compatible avec cet exercice n’est disponible.</div><a class="btn btn-primary" href="{{ path('app_dossier_fec',{id:mission.dossier.id}) }}">Importer un FEC pour cette société</a>{% endif %}
+<p><a class="btn" href="{{ path('app_mission_onglet',{id:mission.id,onglet:'questionnaire'}) }}">Revenir à la saisie</a></p></section>
+{% endblock %}

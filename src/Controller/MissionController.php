@@ -67,7 +67,7 @@ class MissionController extends AbstractController
                 'constraints' => [new NotBlank(message: 'Choisissez un type de mission.')],
             ])
             ->add('echeance', DateType::class, ['label' => 'Échéance (facultatif)', 'required' => false, 'widget' => 'single_text', 'input' => 'datetime_immutable'])
-            ->add('fec', ChoiceType::class, ['label'=>'Préremplir une mission annuelle depuis le FEC (facultatif)','choices'=>$fecChoix,'required'=>false,'placeholder'=>'Automatique si un seul FEC (mission annuelle)','help'=>'Si plusieurs FEC existent, choisissez l’exercice exact. Si un seul existe, il est utilisé automatiquement pour une mission annuelle.'])
+            ->add('fec', ChoiceType::class, ['label'=>'Source FEC (facultative)','choices'=>$fecChoix,'required'=>false,'placeholder'=>'Automatique si un seul FEC','help'=>'Choisissez l’exercice exact. Les missions annuelles reprennent les données comptables ; les autres reprennent uniquement les informations d’identité compatibles.'])
             ->add('save', SubmitType::class, ['label' => 'Créer la mission'])
             ->getForm();
         $form->handleRequest($request);
@@ -82,25 +82,21 @@ class MissionController extends AbstractController
                 ->setType($modele->getCategorie())
                 ->setTitre($modele->getNom())
                 ->setEcheance($form->get('echeance')->getData())
-                ->setStatut($modele->getQuestionnaire() === [] ? MissionStatut::EN_COURS : MissionStatut::A_COMPLETER);
-            if ($date = ($form->get('fec')->getData() ?: (ParcoursAnnuel::actif($modele) && count($fecChoix) === 1 ? reset($fecChoix) : null))) {
-                if (!ParcoursAnnuel::actif($modele)) {
-                    $form->get('fec')->addError(new \Symfony\Component\Form\FormError('Le préremplissage FEC est réservé aux missions annuelles.'));
-                    return $this->render('mission/new.html.twig',['form'=>$form,'dossier'=>$dossier,'fec_disponibles'=>count($fecChoix)],new Response(status:422));
-                }
+                ->setStatut(QuestionnaireCatalogue::champs($modele) === [] ? MissionStatut::EN_COURS : MissionStatut::A_COMPLETER);
+            if ($date = ($form->get('fec')->getData() ?: (count($fecChoix) === 1 ? reset($fecChoix) : null))) {
                 $fec = $this->em->getRepository(FecSynthese::class)->findOneBy(['dossier'=>$dossier,'cloture'=>new \DateTimeImmutable($date)]);
                 if (!$fec || ($fec->getDonnees()['siren'] ?? null) !== $dossier->getSiren()) {
                     $form->get('fec')->addError(new \Symfony\Component\Form\FormError('FEC absent ou SIREN incohérent.'));
                     return $this->render('mission/new.html.twig',['form'=>$form,'dossier'=>$dossier,'fec_disponibles'=>count($fecChoix)],new Response(status:422));
                 }
-                $mission->setReponses(\App\Service\FecQuestionnaire::proposer($fec->getDonnees(),QuestionnaireCatalogue::champs($modele)));
-                $this->addFlash('warning','Montants FEC préremplis : contrôlez-les sur les comptes annuels avant de générer ou signer les actes.');
+                $mission->setReponses(\App\Service\FecMissions::propositions($dossier,$modele,$fec->getDonnees()));
+                $this->addFlash('warning','Données disponibles préremplies : vérifiez les données comptables et juridiques avant génération ou signature.');
             }
             $mission->setReponses(\App\Service\DossierQuestionnaire::proposer($dossier, QuestionnaireCatalogue::champs($modele), $mission->getReponses()));
             $this->em->persist($mission);
             $this->chronologie->log($mission, 'Mission créée : '.$modele->getNom());
 
-            if ($modele->getQuestionnaire() === []) {
+            if (QuestionnaireCatalogue::champs($modele) === [] && empty($mission->getReponses()['_fec_source'])) {
                 $n = $this->generator->generer($mission);
                 if ($n > 0) {
                     $this->chronologie->log($mission, sprintf('%d document(s) généré(s)', $n));
@@ -133,6 +129,7 @@ class MissionController extends AbstractController
                 'mission' => $mission,
                 'onglet' => $onglet,
                 'groupes' => $this->grouper($mission),
+                'projets_fec' => $mission->getDocuments()->isEmpty() && !empty($mission->getReponses()['_fec_source']) ? $this->generator->projets($mission) : [],
             ]),
             'chronologie' => $this->render('mission/chronologie.html.twig', ['mission' => $mission, 'onglet' => $onglet]),
             default => $this->suivis($request, $mission, $onglet),
