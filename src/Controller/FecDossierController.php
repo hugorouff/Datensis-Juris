@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class FecDossierController extends AbstractController
 {
     #[Route('/dossiers/{id}/fec', name:'app_dossier_fec', requirements:['id'=>'\d+'], methods:['GET','POST'])]
-    public function index(Dossier $dossier, Request $request, FecImport $import, EntityManagerInterface $em): Response
+    public function index(Dossier $dossier, Request $request, FecImport $import, EntityManagerInterface $em, \App\Service\FecAuditor $auditor): Response
     {
         // Le subscriber de confidentialité contrôle aussi les arguments Dossier.
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -24,6 +24,7 @@ final class FecDossierController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $file = $form->get('fichier')->getData();
+                if ($auditor->auditer($file->getPathname())['anomalies']) { throw new \InvalidArgumentException('Le FEC contient des anomalies. Corrigez-le avant import.'); }
                 $apercu = $import->analyser($file->getPathname(), $file->getClientOriginalName(), $dossier->getSiren());
                 if ($form->get('confirmer')->getData()) {
                     if (!$dossier->getSiren()) { $dossier->setSiren($apercu['siren']); }

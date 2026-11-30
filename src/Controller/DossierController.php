@@ -100,24 +100,47 @@ class DossierController extends AbstractController
     public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences): Response
     {
         if (!$this->isGranted('ADMIN_JURIDIQUE') && !$this->isGranted('ROLE_CHEF_CABINET')) { throw $this->createAccessDeniedException(); }
+        $session = $request->getSession();
+        $token = (string) $request->query->get('fec', '');
+        $draft = $session->get('fec_creation');
+        $fec = null;
+        if ($token !== '') {
+            if (!is_array($draft) || !hash_equals($draft['token'], $token) || $draft['expires'] < time() || $draft['user'] !== $this->getUser()->getUserIdentifier()) {
+                $this->addFlash('warning', 'Import FEC expiré ou indisponible. Analysez à nouveau le fichier.');
+                return $this->redirectToRoute('app_outils_fec');
+            }
+            $fec = $draft['data'];
+        }
         $dossier = new Dossier();
         $preferences->appliquerDossier($dossier);
         if ($this->getUser() instanceof User) {
             $dossier->addCollaborateur($this->getUser());
         }
-
-        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE')]);
+        if ($fec !== null) {
+            $dossier->setSiren($fec['siren']);
+            $dossier->setDateCloture(new \DateTimeImmutable($fec['cloture']));
+        }
+        // Le formulaire métier conserve ses contrôles et les autorisations existantes.
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE'), 'action'=>$this->generateUrl('app_dossier_new', $token !== '' ? ['fec'=>$token] : [])]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($dossier);
-            $em->flush();
-            $this->addFlash('success', 'Dossier créé.');
-
-            return $this->redirectToRoute('app_dossier_fec', ['id' => $dossier->getId()]);
+            if ($fec !== null && ($dossier->getSiren() !== $fec['siren'] || $dossier->getDateCloture()?->format('Y-m-d') !== $fec['cloture'])) {
+                $form->addError(new \Symfony\Component\Form\FormError('Le SIREN et la clôture doivent correspondre au FEC importé.'));
+            } else {
+                $em->persist($dossier);
+                if ($fec !== null) {
+                    $fiche = new \App\Entity\FecSynthese($dossier, new \DateTimeImmutable($fec['cloture']));
+                    $fiche->setDonnees($fec);
+                    $em->persist($fiche);
+                }
+                $em->flush();
+                if ($fec !== null) { $session->remove('fec_creation'); }
+                $this->addFlash('success', $fec !== null ? 'Dossier créé et synthèse FEC enregistrée. Vérifiez les données avant génération des actes.' : 'Dossier créé sans FEC. Vous pouvez l’importer ultérieurement.');
+                return $this->redirectToRoute('app_dossier_fec', ['id' => $dossier->getId()], 303);
+            }
         }
-
-        return $this->render('dossier/form.html.twig', ['form' => $form, 'dossier' => null]);
+        return $this->render('dossier/form.html.twig', ['form' => $form, 'dossier' => null, 'fec_creation'=>$fec], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
     /** Onglet « Missions » : liste filtrable des missions du dossier. */

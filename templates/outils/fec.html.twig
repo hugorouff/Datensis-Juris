@@ -8,7 +8,7 @@
         <div class="flash flash-danger" role="alert">L’audit n’a pas pu être lancé. Vérifiez les erreurs ci-dessous et sélectionnez à nouveau le fichier.</div>
     {% endif %}
     {{ form(form, {attr: {'data-turbo': 'false'}}) }}
-    <p class="muted">Pour préremplir une société, ouvrez son dossier, puis son onglet Import FEC. Cet audit général ne modifie aucun dossier.</p>
+    <p class="muted">Pour préremplir une société, ouvrez son dossier, puis son onglet Import FEC. Cet audit général ne modifie aucun dossier automatiquement. Après un audit valide, vous pouvez créer un dossier prérempli.</p>
     <a class="btn" href="{{ path('app_dossier_index') }}">Ouvrir le portefeuille</a>
 </section>
 
@@ -25,6 +25,12 @@
 
     {% if rapport.anomalies is empty %}
         <div class="flash flash-success">Aucune anomalie détectée par ces contrôles de base.</div>
+        {% if brouillon|default(null) %}
+            <p><a class="btn btn-primary" href="{{ path('app_dossier_new', {fec: brouillon}) }}">Créer une société / un dossier prérempli</a></p>
+            <p class="muted">Synthèse temporaire disponible 30 minutes. Le fichier original n’est pas conservé.</p>
+        {% elseif erreurImport|default(null) %}
+            <div class="flash flash-warning" role="alert">Préremplissage indisponible : {{ erreurImport }}</div>
+        {% endif %}
     {% else %}
         <div class="flash flash-danger">{{ rapport.anomalies|length }}{{ rapport.tronque ? '+' }} anomalie(s) détectée(s).</div>
         <ul class="anomalies">

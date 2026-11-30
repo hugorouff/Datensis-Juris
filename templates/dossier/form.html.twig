@@ -15,7 +15,17 @@
 
 <section class="card form-card">
     <h2 class="form-title">{{ dossier ? 'Informations du dossier' : 'Nouveau dossier' }}</h2>
-    {{ form(form) }}
+    {% if not dossier %}
+        {% if fec_creation|default(null) %}
+            <div class="flash flash-success" role="status">FEC analysé : SIREN {{ fec_creation.siren }}, clôture {{ fec_creation.cloture|date('d/m/Y') }}. Ces champs sont préremplis. La synthèse sera enregistrée à la création.</div>
+            <p>Capital comptable (101) : {{ (fec_creation.indicateurs.capital_101 / 100)|number_format(2, ',', ' ') }} € · Résultat calculé : {{ (fec_creation.indicateurs.resultat_calcule / 100)|number_format(2, ',', ' ') }} €.</p>
+            <p class="muted">Renseignez la raison sociale, la forme juridique, le capital légal et les autres données d’identité après vérification.</p>
+        {% else %}
+            <div class="flash flash-warning" role="alert"><strong>Importez d’abord votre FEC si la société dispose de comptes.</strong> Le SIREN, la clôture et les données financières seront récupérés automatiquement. Pour une société nouvelle sans comptabilité, vous pouvez poursuivre sans FEC.</div>
+            <p><a class="btn btn-primary" href="{{ path('app_outils_fec') }}">Importer un FEC avant la création</a></p>
+        {% endif %}
+    {% endif %}
+    {{ form(form, {attr: {'data-turbo': 'false'}}) }}
 </section>
 
 {% if dossier and is_granted('ADMIN_JURIDIQUE') %}
