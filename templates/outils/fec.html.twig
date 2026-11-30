@@ -4,10 +4,15 @@
 {% block body %}
 <section class="card form-card">
     <p class="muted">Déposez un Fichier des Écritures Comptables : l’outil contrôle la structure (18 colonnes), les dates, les montants et l’équilibre de chaque écriture. Le fichier n’est pas conservé.</p>
-    {{ form(form) }}
+    {% if app.request.method == 'POST' and rapport is null %}
+        <div class="flash flash-danger" role="alert">L’audit n’a pas pu être lancé. Vérifiez les erreurs ci-dessous et sélectionnez à nouveau le fichier.</div>
+    {% endif %}
+    {{ form(form, {attr: {'data-turbo': 'false'}}) }}
+    <p class="muted">Pour préremplir une société, ouvrez son dossier, puis son onglet Import FEC. Cet audit général ne modifie aucun dossier.</p>
+    <a class="btn" href="{{ path('app_dossier_index') }}">Ouvrir le portefeuille</a>
 </section>
 
-{% if rapport %}
+{% if rapport is not null %}
 <section class="card">
     <div class="card-head"><h2>Résultat pour {{ nom }}</h2></div>
     <div class="stats">

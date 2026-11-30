@@ -5,7 +5,8 @@
 <section class="card form-card"><h2>Préparer le dossier juridique</h2>
 <p>Importez le FEC de l’exercice avant de commencer vos missions. Format à plat, tabulation ou barre verticale, 50 Mo maximum. Exemple : 123456789FEC20261231.txt.</p>
 <p class="muted">Analyse sans enregistrement par défaut. Pour enregistrer, sélectionnez à nouveau le fichier et cochez la confirmation. Le SIREN est contrôlé à partir du nom du fichier, pas d’une preuve d’identité. Les statuts, dirigeants, associés et le capital légal restent à vérifier séparément.</p>
-{{ form(form) }}<p><a class="btn" href="{{ path('app_dossier_show',{id:dossier.id}) }}">Continuer vers les missions sans importer</a></p></section>
+{% if app.request.method == 'POST' and apercu is null %}<div class="flash flash-danger" role="alert">L’import n’a pas abouti. Vérifiez les erreurs du formulaire et sélectionnez à nouveau le fichier.</div>{% endif %}
+{{ form(form, {attr: {'data-turbo': 'false'}}) }}<p><a class="btn" href="{{ path('app_dossier_show',{id:dossier.id}) }}">Continuer vers les missions sans importer</a></p></section>
 {% if exercices %}<section class="card"><h2>Exercices importés</h2>{% for date in exercices %}<a class="btn {{ date == exercice ? 'btn-primary' : '' }}" href="{{ path('app_dossier_fec',{id:dossier.id,exercice:date}) }}">{{ date|date('d/m/Y') }}</a> {% endfor %}</section>{% endif %}
 {% if synthese %}<section class="card"><h2>{{ apercu ? 'Aperçu non enregistré' : 'Synthèse enregistrée' }}</h2>
 <p>SIREN {{ synthese.siren }} · Clôture déclarée {{ synthese.cloture|date('d/m/Y') }} · Écritures du {{ synthese.debut|date('d/m/Y') }} au {{ synthese.fin|date('d/m/Y') }} · {{ synthese.lignes }} lignes</p>

@@ -10,6 +10,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,7 +30,8 @@ class OutilsController extends AbstractController
         $form = $this->createFormBuilder()
             ->add('fichier', FileType::class, [
                 'label' => 'Fichier FEC (.txt ou .csv)',
-                'constraints' => [new NotBlank(message: 'Choisissez un fichier.')],
+                'constraints' => [new NotBlank(message: 'Choisissez un fichier.'), new File(maxSize: '50M')],
+                'attr' => ['accept' => '.txt,.csv'],
                 'help' => 'Si le fichier est volumineux, augmentez upload_max_filesize et post_max_size dans php.ini.',
             ])
             ->add('save', SubmitType::class, ['label' => 'Lancer l’audit'])
@@ -40,11 +43,16 @@ class OutilsController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var UploadedFile $fichier */
             $fichier = $form->get('fichier')->getData();
-            $nom = $fichier->getClientOriginalName();
-            $rapport = $auditor->auditer($fichier->getPathname());
+            if (!$fichier instanceof UploadedFile || !$fichier->isValid()) {
+                $form->addError(new FormError('Le fichier n’a pas été reçu correctement. Sélectionnez-le à nouveau.'));
+            } else {
+                $nom = $fichier->getClientOriginalName();
+                $rapport = $auditor->auditer($fichier->getPathname());
+            }
         }
 
-        return $this->render('outils/fec.html.twig', ['form' => $form, 'rapport' => $rapport, 'nom' => $nom]);
+        return $this->render('outils/fec.html.twig', ['form' => $form, 'rapport' => $rapport, 'nom' => $nom],
+            new Response(status: $request->isMethod('POST') && $rapport === null ? 422 : 200));
     }
 
     /** Transfert de portefeuille : reprend les dossiers d'un collaborateur pour un autre. */

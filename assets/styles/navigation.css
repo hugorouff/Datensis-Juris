@@ -1,0 +1,21 @@
+.app .juris-menu-toggle { display: none; }
+.app.juris-nav-ready .juris-menu-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border: 1px solid var(--line); border-radius: 8px;
+    color: var(--ink); background: var(--surface); cursor: pointer;
+}
+.app.juris-nav-ready.juris-nav-closed { grid-template-columns: minmax(0, 1fr); }
+.app.juris-nav-ready.juris-nav-closed > .sidebar { display: none; }
+@media (max-width: 900px) {
+    .app.juris-nav-ready { display: flex; flex-direction: column; }
+    .app.juris-nav-ready > .main { display: contents; }
+    .app.juris-nav-ready .topbar { order: 0; height: auto; min-height: 64px; flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+    .app.juris-nav-ready > .sidebar { order: 1; position: static; height: auto; max-height: 65vh; overflow-y: auto; }
+    .app.juris-nav-ready .sidebar .nav { display: block; }
+    .app.juris-nav-ready .sidebar .nav-caption { display: block; }
+    .app.juris-nav-ready .content { order: 2; min-width: 0; }
+    .app.juris-nav-ready .footer { order: 3; }
+    .app.juris-nav-ready .topbar-right { flex-wrap: wrap; }
+    .app.juris-nav-ready .topbar .search { flex: 1 1 180px; min-width: 0; }
+}

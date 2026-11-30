@@ -42,6 +42,6 @@ final class FecDossierController extends AbstractController
         $dates = array_map(static fn(array $e): string => $e['cloture']->format('Y-m-d'), $exercices);
         if (!$choisi || !in_array($choisi,$dates,true)) { $choisi=$dates[0] ?? null; }
         $enregistre = $choisi ? $em->getRepository(FecSynthese::class)->findOneBy(['dossier'=>$dossier,'cloture'=>new \DateTimeImmutable($choisi)]) : null;
-        return $this->render('dossier/fec.html.twig',['dossier'=>$dossier,'form'=>$form,'apercu'=>$apercu,'synthese'=>$apercu ?? $enregistre?->getDonnees(),'exercices'=>$dates,'exercice'=>$choisi]);
+        return $this->render('dossier/fec.html.twig',['dossier'=>$dossier,'form'=>$form,'apercu'=>$apercu,'synthese'=>$apercu ?? $enregistre?->getDonnees(),'exercices'=>$dates,'exercice'=>$choisi], new Response(status: $request->isMethod('POST') && !$form->isValid() ? 422 : 200));
     }
 }

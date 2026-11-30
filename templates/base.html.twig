@@ -11,10 +11,12 @@
     <title>{% block title %}Portefeuille{% endblock %} – Datensis Juris</title>
     <link rel="icon" href="{{ asset('images/datensis-light.png') }}">
     {% block importmap %}{{ importmap('app') }}{% endblock %}
+    <link rel="stylesheet" href="{{ asset('styles/navigation.css') }}">
+    <script src="{{ asset('navigation.js') }}" defer data-turbo-track="reload"></script>
 </head>
 <body>
 <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="juris-sidebar">
         <a class="brand" href="{{ path(juridique ? 'app_dashboard' : 'app_profil') }}"><span class="datensis-mark" aria-hidden="true"></span><span class="juris-brand-name">Datensis Juris</span></a>
 
         <nav class="nav" aria-label="Navigation du cabinet">
@@ -91,7 +93,11 @@
     </aside>
 
     <div class="main">
-        <header class="topbar"><span class="topbar-label">{{ juridique ? "VOTRE ESPACE DE TRAVAIL" : "ADMINISTRATION DES COMPTES" }}</span>
+        <header class="topbar">
+            <button type="button" class="juris-menu-toggle" aria-controls="juris-sidebar" aria-expanded="true" aria-label="Masquer le menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <span class="topbar-label">{{ juridique ? "VOTRE ESPACE DE TRAVAIL" : "ADMINISTRATION DES COMPTES" }}</span>
             {% if juridique %}
             <form class="search" action="{{ path('app_dossier_index') }}" method="get" role="search">
                 {{ i.icon('search') }}
