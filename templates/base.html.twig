@@ -49,7 +49,7 @@
             </details>
 
             <a class="nav-item {{ rt == 'app_profil' or rt starts with 'app_page_compte' or rt starts with 'app_utilisateur' ? 'active' }}" href="{{ path('app_profil') }}">
-                {{ i.icon('user') }}<span>Administration cabinet</span>
+                {{ i.icon('user') }}<span>Administration et comptes</span>
             </a>
             {% endif %}
 
@@ -95,7 +95,8 @@
                 {% if nb > 0 %}
                     <a class="pill pill-danger" href="{{ path('app_section', {slug: 'points-d-attention'}) }}">{{ nb }} point{{ nb > 1 ? 's' }} d’attention</a>
                 {% endif %}
-                <span class="user"><span class="avatar">{{ app.user.initiales }}</span>{{ app.user.nom }}</span>
+                {% if is_granted('ROLE_ADMIN') %}<a class="pill" href="{{ path('app_notifications_inscription') }}">Notifications ({{ nb_notifications_inscription() }})</a>{% endif %}
+                <span class="user"><span class="avatar">{{ app.user.initiales }}</span>{{ app.user.nom }} · {{ app.user.roleLabels|join(' / ') }}</span>
                 <a class="btn btn-sm" href="{{ path('app_logout') }}">Se déconnecter</a>
             </div>
         </header>

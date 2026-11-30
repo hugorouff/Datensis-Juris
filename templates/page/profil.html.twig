@@ -3,7 +3,7 @@
 {% block heading %}Profil client{% endblock %}
 {% block body %}
 <p class="muted profil-intro">Les coordonnées du cabinet, votre équipe et les préférences générales, au même endroit.</p>
-<nav class="profil-reperes" aria-label="Rubriques du profil"><a href="#coordonnees">Coordonnées</a>{% if utilisateurForm %}<a href="#equipe">Utilisateurs</a>{% endif %}<a href="#preferences">Préférences générales</a></nav>
+<nav class="profil-reperes" aria-label="Rubriques du profil"><a href="#coordonnees">Coordonnées</a>{% if is_granted('ROLE_ADMIN') %}<a href="#equipe">Utilisateurs</a>{% endif %}<a href="#preferences">Préférences générales</a></nav>
 <div class="profil-layout">
     <section id="coordonnees" class="card profil-section">
         <span class="eyebrow">LE CABINET</span><h2>Coordonnées du client</h2>
@@ -15,14 +15,17 @@
         {% if preferencesForm %}{% include 'page/_preferences.html.twig' %}
         {% else %}<dl class="defs"><div><dt>Format Word</dt><dd>{{ preferences.word ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Format HTML</dt><dd>{{ preferences.html ? 'Activé' : 'Désactivé' }}</dd></div><div><dt>Présentation</dt><dd>{{ preferences.presentation }}</dd></div><div><dt>En-tête</dt><dd>{{ preferences.entete|default('Non renseigné')|nl2br }}</dd></div><div><dt>Pied de page</dt><dd>{{ preferences.pied|default('Non renseigné')|nl2br }}</dd></div></dl>{% endif %}
     </section>
-    {% if utilisateurForm %}<section id="equipe" class="card profil-section profil-equipe">
+    {% if is_granted('ROLE_ADMIN') %}<section id="equipe" class="card profil-section profil-equipe">
         <span class="eyebrow">LES ACCÈS</span><h2>Utilisateurs du cabinet</h2>
         <div class="profil-users-grid"><div class="profil-users-list"><table class="table table-rows"><thead><tr><th>Utilisateur</th><th>Adresse mail</th><th>Droits</th><th>Sociétés accessibles</th><th></th></tr></thead><tbody>
-        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ 'ROLE_PENDING' in u.roles ? 'En attente de validation' : ('ROLE_ADMIN' in u.roles ? 'Administrateur global' : 'Collaborateur') }}</span></td><td>{% if 'ROLE_ADMIN' in u.roles %}Toutes{% elseif 'ROLE_PENDING' in u.roles %}Aucune{% else %}{% for d in portefeuilles[u.id]|default([]) %}<div><a href="{{ path('app_dossier_edit',{id:d.dossierId}) }}">{{ d.societe }}</a></div>{% else %}<span class="muted">Aucune affectation</span>{% endfor %}{% endif %}</td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
+        {% for u in utilisateurs %}<tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td><span class="badge badge-gray">{{ u.roleLabels|join(' · ') }}</span></td><td>{% if 'ROLE_ADMIN' in u.roles %}Toutes{% else %}{% for d in portefeuilles[u.id]|default([]) %}<div><a href="{{ path('app_dossier_edit',{id:d.dossierId}) }}">{{ d.societe }}</a></div>{% else %}<span class="muted">Aucune affectation</span>{% endfor %}{% endif %}</td><td><a class="btn btn-sm" href="{{ path('app_profil',{utilisateur:u.id}) }}#equipe">Modifier</a></td></tr>{% endfor %}
         </tbody></table></div><div class="form-card profil-user-form">
-            <h3>{{ edition ? 'Modifier l’utilisateur' : 'Créer un utilisateur' }}</h3>
-            {% if edition %}<a class="btn btn-sm" href="{{ path('app_profil') }}#equipe">Créer un autre utilisateur</a>{% endif %}
-            {{ form_start(utilisateurForm) }}{{ form_row(utilisateurForm.nom) }}{{ form_row(utilisateurForm.email) }}{{ form_row(utilisateurForm.roles) }}{{ form_row(utilisateurForm.plainPassword) }}{{ form_row(utilisateurForm.save,{label:edition ? 'Enregistrer l’utilisateur' : 'Créer l’utilisateur'}) }}{{ form_end(utilisateurForm) }}
+            {% if utilisateurForm %}
+            <h3>Rôles de {{ edition.nom }}</h3>
+            <p class="muted">{{ edition.email }}</p>
+            {% if edition.id == app.user.id %}<p>Votre rôle Administrateur est conservé. Vous pouvez ajouter les fonctions ci-dessous.</p>{% endif %}
+            {{ form_start(utilisateurForm) }}{{ form_errors(utilisateurForm) }}{{ form_row(utilisateurForm.roles) }}{{ form_row(utilisateurForm.save) }}{{ form_end(utilisateurForm) }}
+            {% else %}<p class="muted">Sélectionnez un compte pour modifier ses rôles. Les comptes sont créés par inscription ; les mots de passe ne sont pas modifiables ici.</p>{% endif %}
         </div></div>
     </section>{% endif %}
 </div>

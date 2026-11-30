@@ -4,7 +4,7 @@
 {{ form_start(form, {attr:{class:'auth-card','data-turbo':'false'}}) }}
 <span class="datensis-mark" aria-hidden="true"></span><h1>Créer un compte</h1>
 <p class="muted">Datensis Juris · Votre compte est activé immédiatement. Les sociétés accessibles sont attribuées par un administrateur.</p>
-{{ form_errors(form) }}{{ form_row(form.nom) }}{{ form_row(form.email) }}{{ form_row(form.password) }}
+{{ form_errors(form) }}{{ form_row(form.nom) }}{{ form_row(form.email) }}{{ form_row(form.password) }}{{ form_row(form.fonction) }}<p class="muted">Le compte est actif immédiatement comme collaborateur. Seul un administrateur peut attribuer la fonction de chef de cabinet.</p>
 <p class="muted">12 caractères minimum.</p><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button>
 <p><a href="{{ path('app_login') }}">Déjà un compte ? Se connecter</a></p>
 {{ form_end(form) }}</body></html>

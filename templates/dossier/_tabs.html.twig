@@ -1,5 +1,6 @@
 <nav class="tabs" aria-label="Sections du dossier">
     <a class="{{ actif == 'missions' ? 'active' }}" href="{{ path('app_dossier_show', {id: dossier.id}) }}">Missions</a>
     <a class="{{ actif == 'permanent' ? 'active' }}" href="{{ path('app_dossier_permanent', {id: dossier.id}) }}">Dossier permanent</a>
+    <a class="{{ actif == 'fec' ? 'active' }}" href="{{ path('app_dossier_fec', {id: dossier.id}) }}">Import FEC</a>
     <a class="{{ actif == 'edit' ? 'active' }}" href="{{ path('app_dossier_edit', {id: dossier.id}) }}">{{ is_granted('ROLE_ADMIN') ? 'Informations et accès' : 'Informations' }}</a>
 </nav>

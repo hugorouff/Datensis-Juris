@@ -11,7 +11,7 @@ final class DossiersConfidentielsFilter extends SQLFilter
     {
         $chemin = match ($metadata->getName()) {
             'App\Entity\Dossier' => 'p.id = '.$alias.'.id',
-            'App\Entity\Mission','App\Entity\Acte','App\Entity\Fiche' => 'p.id = '.$alias.'.dossier_id',
+            'App\Entity\Mission','App\Entity\Acte','App\Entity\Fiche','App\Entity\FecSynthese' => 'p.id = '.$alias.'.dossier_id',
             'App\Entity\Document','App\Entity\Suivi','App\Entity\Evenement' => 'p.id IN (SELECT pm.dossier_id FROM mission pm WHERE pm.id = '.$alias.'.mission_id)',
             default => null,
         };

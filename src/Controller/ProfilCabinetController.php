@@ -20,14 +20,13 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class ProfilCabinetController extends AbstractController
 {
     #[Route('/profil', name: 'app_profil', methods: ['GET', 'POST'])]
-    public function index(Request $request, EntityManagerInterface $em, FormFactoryInterface $forms, UserPasswordHasherInterface $hasher, PreferencesCabinet $reglages): Response
+    public function index(Request $request, EntityManagerInterface $em, FormFactoryInterface $forms, PreferencesCabinet $reglages): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $repo = $em->getRepository(EntreeCabinet::class);
@@ -54,11 +53,15 @@ final class ProfilCabinetController extends AbstractController
             if ($request->query->getInt('utilisateur') > 0) {
                 $edition = $em->find(User::class, $request->query->getInt('utilisateur')) ?? throw $this->createNotFoundException('Utilisateur introuvable.');
             }
-            $utilisateur = $edition ?? new User();
-            $utilisateurForm = $forms->createNamed('utilisateur', UtilisateurType::class, $utilisateur, [
-                'nouveau' => $edition === null,
-                'action' => $this->generateUrl('app_profil', $edition ? ['utilisateur' => $edition->getId()] : []).'#equipe',
-            ]);
+            $soiMeme = $edition && $edition->getId() === $this->getUser()?->getId();
+            if ($edition) {
+                $roles = $edition->getAssignedRoles();
+                $utilisateurForm = $forms->createNamed('utilisateur', UtilisateurType::class, null, [
+                    'soi_meme' => $soiMeme,
+                    'roles_initiaux' => $soiMeme ? array_values(array_diff($roles, ['ROLE_ADMIN'])) : (in_array('ROLE_ADMIN', $roles, true) ? 'ROLE_ADMIN' : (in_array('ROLE_CHEF_CABINET', $roles, true) ? 'ROLE_CHEF_CABINET' : 'ROLE_USER')),
+                    'action' => $this->generateUrl('app_profil', ['utilisateur' => $edition->getId()]).'#equipe',
+                ]);
+            }
             foreach ([['gestion', $profil, $profilForm, 'coordonnees'], ['preferences', $preferences, $preferencesForm, 'preferences']] as [$rubrique, $entree, $form, $ancre]) {
                 $form->handleRequest($request);
                 if ($form->isSubmitted() && $form->isValid()) {
@@ -84,16 +87,12 @@ final class ProfilCabinetController extends AbstractController
                     return $this->redirect($this->generateUrl('app_profil').'#'.$ancre, Response::HTTP_SEE_OTHER);
                 }
             }
-            $utilisateurForm->handleRequest($request);
-            if ($utilisateurForm->isSubmitted() && $edition && $edition->getId() === $this->getUser()?->getId() && !in_array('ROLE_ADMIN', $edition->getRoles(), true)) {
-                $utilisateurForm->addError(new \Symfony\Component\Form\FormError('Vous ne pouvez pas retirer vos propres droits d’administrateur global.'));
-            }
-            if ($utilisateurForm->isSubmitted() && $utilisateurForm->isValid()) {
-                $motDePasse = (string) $utilisateurForm->get('plainPassword')->getData();
-                if ($motDePasse !== '') { $utilisateur->setPassword($hasher->hashPassword($utilisateur, $motDePasse)); }
-                $em->persist($utilisateur);
+            $utilisateurForm?->handleRequest($request);
+            if ($utilisateurForm?->isSubmitted() && $utilisateurForm->isValid()) {
+                $choix = $utilisateurForm->get('roles')->getData();
+                $edition->setRoles($soiMeme ? array_merge(['ROLE_ADMIN'], $choix ?? []) : [$choix]);
                 $em->flush();
-                $this->addFlash('success', $edition ? 'Utilisateur modifié.' : 'Utilisateur créé.');
+                $this->addFlash('success', 'Rôles enregistrés. Aucun mot de passe modifié.');
                 return $this->redirect($this->generateUrl('app_profil').'#equipe', Response::HTTP_SEE_OTHER);
             }
             $utilisateurs = $em->getRepository(User::class)->findBy([], ['nom' => 'ASC']);

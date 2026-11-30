@@ -35,7 +35,7 @@ final class PortefeuilleCloisonneTest extends WebTestCase
         $client->request('GET','/dossiers/'.$aId.'/modifier');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('[name^="dossier[collaborateurs]"]');
-        foreach (['/dossiers/'.$bId, '/dossiers/'.$bId.'/permanent', '/missions/'.$mbId, '/documents/'.$dbId.'/pdf', '/base-de-donnees/personnes-physiques/'.$fbId, '/base-de-donnees/personnes-physiques?dossier='.$bId] as $url) {
+        foreach (['/dossiers/'.$bId, '/dossiers/'.$bId.'/permanent', '/dossiers/'.$bId.'/fec', '/missions/'.$mbId, '/documents/'.$dbId.'/pdf', '/base-de-donnees/personnes-physiques/'.$fbId, '/base-de-donnees/personnes-physiques?dossier='.$bId] as $url) {
             $client->request('GET',$url);
             self::assertResponseStatusCodeSame(404);
         }
@@ -43,6 +43,10 @@ final class PortefeuilleCloisonneTest extends WebTestCase
             $client->request('GET',$url);
             self::assertResponseStatusCodeSame(403);
         }
+        $client->request('GET','/dossiers/'.$aId.'/fec');
+        self::assertResponseIsSuccessful();
+        $client->request('GET','/administration/notifications');
+        self::assertResponseStatusCodeSame(403);
         $client->request('POST','/dossiers/'.$aId.'/supprimer');
         self::assertResponseStatusCodeSame(403);
         $em=static::getContainer()->get(EntityManagerInterface::class);

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block heading %}{{ dossier.raisonSociale }} · Import FEC{% endblock %}
+{% block body %}
+{% include 'dossier/_tabs.html.twig' with {actif:'fec'} %}
+<section class="card form-card"><h2>Préparer le dossier juridique</h2>
+<p>Importez le FEC de l’exercice avant de commencer vos missions. Format à plat, tabulation ou barre verticale, 50 Mo maximum. Exemple : 123456789FEC20261231.txt.</p>
+<p class="muted">Analyse sans enregistrement par défaut. Pour enregistrer, sélectionnez à nouveau le fichier et cochez la confirmation. Le SIREN est contrôlé à partir du nom du fichier, pas d’une preuve d’identité. Les statuts, dirigeants, associés et le capital légal restent à vérifier séparément.</p>
+{{ form(form) }}<p><a class="btn" href="{{ path('app_dossier_show',{id:dossier.id}) }}">Continuer vers les missions sans importer</a></p></section>
+{% if exercices %}<section class="card"><h2>Exercices importés</h2>{% for date in exercices %}<a class="btn {{ date == exercice ? 'btn-primary' : '' }}" href="{{ path('app_dossier_fec',{id:dossier.id,exercice:date}) }}">{{ date|date('d/m/Y') }}</a> {% endfor %}</section>{% endif %}
+{% if synthese %}<section class="card"><h2>{{ apercu ? 'Aperçu non enregistré' : 'Synthèse enregistrée' }}</h2>
+<p>SIREN {{ synthese.siren }} · Clôture déclarée {{ synthese.cloture|date('d/m/Y') }} · Écritures du {{ synthese.debut|date('d/m/Y') }} au {{ synthese.fin|date('d/m/Y') }} · {{ synthese.lignes }} lignes</p>
+<p>Total débit = crédit : {{ (synthese.debit / 100)|number_format(2,',',' ') }} €</p>
+{% set labels = {capital_101:'Capital comptabilisé (101)',charges_6:'Charges nettes (classe 6)',produits_7:'Produits nets (classe 7)',resultat_calcule:'Résultat calculé (7 − 6)',resultat_120_129:'Résultat inscrit aux comptes 120/129',report_110_119:'Report à nouveau (110/119)',reserves_106:'Réserves (106)',reserve_legale_1061:'Réserve légale (1061)',autres_reserves_106:'Autres réserves (106 hors 1061)',associes_455:'Comptes courants associés (455)',dividendes_457:'Dividendes à payer (457)',ventes_70:'Ventes nettes (70)'} %}
+<table class="table table-rows"><thead><tr><th>Indicateur comptable</th><th>Montant indicatif</th></tr></thead><tbody>{% for k,v in synthese.indicateurs %}<tr><td>{{ labels[k] }}</td><td>{{ (v / 100)|number_format(2,',',' ') }} €</td></tr>{% endfor %}</tbody></table>
+{% if not apercu and dossier.siren != synthese.siren %}<p class="flash flash-danger">Le SIREN actuel du dossier ne correspond plus à cet import. Ne l’utilisez pas pour une mission.</p>{% endif %}
+<p class="muted">Montants issus des mouvements nets du fichier, reprises incluses. Ils ne constituent ni un bilan certifié ni une proposition automatique d’affectation du résultat. Le contrôle porte sur la structure, les dates et l’équilibre global, pas sur la conformité fiscale complète.</p>
+<details><summary>Balance par compte ({{ synthese.comptes|length }})</summary><table class="table table-rows"><thead><tr><th>Compte</th><th>Débit</th><th>Crédit</th><th>Solde débiteur</th></tr></thead><tbody>{% for c in synthese.comptes %}<tr><td>{{ c.compte }}</td><td>{{ (c.debit / 100)|number_format(2,',',' ') }}</td><td>{{ (c.credit / 100)|number_format(2,',',' ') }}</td><td>{{ ((c.debit-c.credit) / 100)|number_format(2,',',' ') }}</td></tr>{% endfor %}</tbody></table></details></section>{% endif %}
+{% endblock %}

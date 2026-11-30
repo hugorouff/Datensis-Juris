@@ -11,6 +11,7 @@
 {% block body %}
 <section class="card form-card">
     <h2 class="form-title">Quelle mission souhaitez-vous créer ?</h2>
+    <p><a href="{{ path('app_dossier_fec',{id:dossier.id}) }}">Importer ou vérifier un FEC avant de commencer</a></p>
     {{ form(form) }}
 </section>
 {% endblock %}

@@ -99,14 +99,14 @@ class DossierController extends AbstractController
     #[Route('/nouveau', name: 'app_dossier_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, PreferencesCabinet $preferences): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_CHEF_CABINET')) { throw $this->createAccessDeniedException(); }
         $dossier = new Dossier();
         $preferences->appliquerDossier($dossier);
         if ($this->getUser() instanceof User) {
             $dossier->addCollaborateur($this->getUser());
         }
 
-        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => true]);
+        $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ROLE_ADMIN')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -114,7 +114,7 @@ class DossierController extends AbstractController
             $em->flush();
             $this->addFlash('success', 'Dossier créé.');
 
-            return $this->redirectToRoute('app_dossier_show', ['id' => $dossier->getId()]);
+            return $this->redirectToRoute('app_dossier_fec', ['id' => $dossier->getId()]);
         }
 
         return $this->render('dossier/form.html.twig', ['form' => $form, 'dossier' => null]);

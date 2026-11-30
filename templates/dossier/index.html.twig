@@ -14,7 +14,7 @@
 {% block heading %}Portefeuille{% endblock %}
 {% block actions %}
     <a class="btn" href="{{ path('app_dossier_export') }}" data-turbo="false">Télécharger</a>
-    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('app_dossier_new') }}">Nouvelle société</a>{% endif %}
+    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_CHEF_CABINET') %}<a class="btn btn-primary" href="{{ path('app_dossier_new') }}">Nouvelle société</a>{% endif %}
 {% endblock %}
 
 {% block body %}

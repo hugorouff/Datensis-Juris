@@ -11,7 +11,7 @@
             <tr>
                 <td><span class="avatar">{{ u.initiales }}</span> {{ u.nom }}</td>
                 <td>{{ u.email }}</td>
-                <td><span class="badge {{ 'ROLE_ADMIN' in u.roles ? 'badge-blue' : 'badge-gray' }}">{{ 'ROLE_ADMIN' in u.roles ? 'Administrateur' : 'Collaborateur' }}</span></td>
+                <td><span class="badge {{ 'ROLE_ADMIN' in u.roles ? 'badge-blue' : 'badge-gray' }}">{{ u.roleLabels|join(' · ') }}</span></td>
                 <td class="td-actions"><a class="btn btn-sm" href="{{ path('app_utilisateur_edit', {id: u.id}) }}">Modifier</a></td>
             </tr>
         {% endfor %}

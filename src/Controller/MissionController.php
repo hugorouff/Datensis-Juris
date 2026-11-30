@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Document;
 use App\Entity\Dossier;
+use App\Entity\FecSynthese;
 use App\Entity\Mission;
 use App\Entity\MissionModele;
 use App\Entity\Suivi;
@@ -52,6 +53,10 @@ class MissionController extends AbstractController
     #[Route('/dossiers/{id}/missions/nouvelle', name: 'app_mission_new', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function new(Request $request, Dossier $dossier): Response
     {
+        $fecChoix = [];
+        foreach ($this->em->getRepository(FecSynthese::class)->createQueryBuilder('f')->select('f.cloture')->andWhere('f.dossier = :d')->setParameter('d',$dossier)->orderBy('f.cloture','DESC')->getQuery()->getArrayResult() as $e) {
+            $fecChoix[$e['cloture']->format('d/m/Y')] = $e['cloture']->format('Y-m-d');
+        }
         $form = $this->createFormBuilder()
             ->add('modele', EntityType::class, [
                 'label' => 'Type de mission',
@@ -62,6 +67,7 @@ class MissionController extends AbstractController
                 'constraints' => [new NotBlank(message: 'Choisissez un type de mission.')],
             ])
             ->add('echeance', DateType::class, ['label' => 'Échéance (facultatif)', 'required' => false, 'widget' => 'single_text', 'input' => 'datetime_immutable'])
+            ->add('fec', ChoiceType::class, ['label'=>'Préremplir une mission annuelle depuis le FEC (facultatif)','choices'=>$fecChoix,'required'=>false,'placeholder'=>'Sans préremplissage','help'=>'Choisissez l’exercice exact. Les montants comptables restent à contrôler.'])
             ->add('save', SubmitType::class, ['label' => 'Créer la mission'])
             ->getForm();
         $form->handleRequest($request);
@@ -77,6 +83,19 @@ class MissionController extends AbstractController
                 ->setTitre($modele->getNom())
                 ->setEcheance($form->get('echeance')->getData())
                 ->setStatut($modele->getQuestionnaire() === [] ? MissionStatut::EN_COURS : MissionStatut::A_COMPLETER);
+            if ($date = $form->get('fec')->getData()) {
+                if (!ParcoursAnnuel::actif($modele)) {
+                    $form->get('fec')->addError(new \Symfony\Component\Form\FormError('Le préremplissage FEC est réservé aux missions annuelles.'));
+                    return $this->render('mission/new.html.twig',['form'=>$form,'dossier'=>$dossier],new Response(status:422));
+                }
+                $fec = $this->em->getRepository(FecSynthese::class)->findOneBy(['dossier'=>$dossier,'cloture'=>new \DateTimeImmutable($date)]);
+                if (!$fec || ($fec->getDonnees()['siren'] ?? null) !== $dossier->getSiren()) {
+                    $form->get('fec')->addError(new \Symfony\Component\Form\FormError('FEC absent ou SIREN incohérent.'));
+                    return $this->render('mission/new.html.twig',['form'=>$form,'dossier'=>$dossier],new Response(status:422));
+                }
+                $mission->setReponses(\App\Service\FecQuestionnaire::proposer($fec->getDonnees(),QuestionnaireCatalogue::champs($modele)));
+                $this->addFlash('warning','Montants FEC préremplis : contrôlez-les sur les comptes annuels avant de générer ou signer les actes.');
+            }
             $this->em->persist($mission);
             $this->chronologie->log($mission, 'Mission créée : '.$modele->getNom());
 

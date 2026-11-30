@@ -9,7 +9,7 @@ use Twig\TwigFunction;
 
 final class AppExtension extends AbstractExtension
 {
-    public function __construct(private readonly PointsAttention $pointsAttention, private readonly \App\Service\PreferencesCabinet $preferences)
+    public function __construct(private readonly PointsAttention $pointsAttention, private readonly \App\Service\PreferencesCabinet $preferences, private readonly \Doctrine\ORM\EntityManagerInterface $em, private readonly \Symfony\Bundle\SecurityBundle\Security $security)
     {
     }
 
@@ -22,9 +22,18 @@ final class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction('preferences_cabinet', $this->preferences->lire(...)),
+            new TwigFunction('nb_notifications_inscription', $this->nbNotifications(...)),
             new TwigFunction('sections', $this->sections(...)),
             new TwigFunction('nb_points_attention', $this->pointsAttention->count(...)),
         ];
+    }
+
+    public function nbNotifications(): int
+    {
+        if (!$this->security->isGranted('ROLE_ADMIN')) { return 0; }
+        $n = 0;
+        foreach ($this->em->getRepository(\App\Entity\EntreeCabinet::class)->findBy(['rubrique'=>'notification-inscription']) as $e) { if (!($e->getDonnees()['lu'] ?? false)) { ++$n; } }
+        return $n;
     }
 
     public function valeurQuestionnaire(mixed $valeur, array $champ): string
