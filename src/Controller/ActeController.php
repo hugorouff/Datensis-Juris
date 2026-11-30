@@ -41,7 +41,7 @@ class ActeController extends AbstractController
         $modele = $em->getRepository(ActeModele::class)->findOneBy(['code' => $code, 'actif' => true])
             ?? throw $this->createNotFoundException('Modèle introuvable.');
 
-        $builder = $this->createFormBuilder();
+        $builder = $this->createFormBuilder(\App\Service\DossierQuestionnaire::proposer($dossier, $modele->getChamps()));
         foreach ($modele->getChamps() as $champ) {
             $this->ajouterChamp($builder, $champ);
         }

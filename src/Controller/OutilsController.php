@@ -25,7 +25,7 @@ class OutilsController extends AbstractController
 {
     /** Audit FEC : contrôles de structure et d'équilibre d'un Fichier des Écritures Comptables. */
     #[Route('/audit-fec', name: 'app_outils_fec', methods: ['GET', 'POST'])]
-    public function fec(Request $request, FecAuditor $auditor, \App\Service\FecImport $import): Response
+    public function fec(Request $request, FecAuditor $auditor, \App\Service\FecImport $import, \App\Service\EntrepriseFec $entreprise): Response
     {
         $form = $this->createFormBuilder()
             ->add('fichier', FileType::class, [
@@ -55,6 +55,7 @@ class OutilsController extends AbstractController
                 if (!$rapport['anomalies'] && ($this->isGranted('ADMIN_JURIDIQUE') || $this->isGranted('ROLE_CHEF_CABINET'))) {
                     try {
                         $synthese = $import->analyser($fichier->getPathname(), $nom, null);
+                        $synthese['identite_publique'] = $entreprise->rechercher($synthese['siren']);
                         $brouillon = bin2hex(random_bytes(16));
                         $session->set('fec_creation', ['token'=>$brouillon, 'user'=>$this->getUser()->getUserIdentifier(), 'expires'=>time()+1800, 'data'=>$synthese]);
                     } catch (\InvalidArgumentException $e) { $erreurImport = $e->getMessage(); }

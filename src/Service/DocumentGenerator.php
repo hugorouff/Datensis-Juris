@@ -247,7 +247,7 @@ final class DocumentGenerator
     /** @return array<string, mixed> */
     public function contexte(Mission $mission): array
     {
-        $reponses = $mission->getReponses();
+        $reponses = DossierQuestionnaire::proposer($mission->getDossier(), QuestionnaireCatalogue::champs($mission->getModele()), $mission->getReponses());
         $d = [];
 
         foreach (QuestionnaireCatalogue::champs($mission->getModele()) as $champ) {
@@ -291,6 +291,7 @@ final class DocumentGenerator
             'dossier' => $this->variablesDossier($mission->getDossier()),
             'd' => $d,
             'd_brut' => $dBrut,
+            'fec' => $reponses['_fec_source'] ?? [],
             'affectation' => $affectation,
             'today' => (new \DateTimeImmutable())->format('d/m/Y'),
         ];

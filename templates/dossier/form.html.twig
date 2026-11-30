@@ -17,9 +17,9 @@
     <h2 class="form-title">{{ dossier ? 'Informations du dossier' : 'Nouveau dossier' }}</h2>
     {% if not dossier %}
         {% if fec_creation|default(null) %}
-            <div class="flash flash-success" role="status">FEC analysé : SIREN {{ fec_creation.siren }}, clôture {{ fec_creation.cloture|date('d/m/Y') }}. Ces champs sont préremplis. La synthèse sera enregistrée à la création.</div>
+            <div class="flash flash-success" role="status">FEC analysé : SIREN {{ fec_creation.siren }}, clôture {{ fec_creation.cloture|date('d/m/Y') }}. Les champs disponibles sont préremplis. La synthèse sera enregistrée à la création.</div>
             <p>Capital comptable (101) : {{ (fec_creation.indicateurs.capital_101 / 100)|number_format(2, ',', ' ') }} € · Résultat calculé : {{ (fec_creation.indicateurs.resultat_calcule / 100)|number_format(2, ',', ' ') }} €.</p>
-            <p class="muted">Renseignez la raison sociale, la forme juridique, le capital légal et les autres données d’identité après vérification.</p>
+            <p class="muted">Vérifiez les données proposées, notamment le capital légal et les représentants, avant enregistrement. {% if fec_creation.identite_publique|default([]) is empty %}Le registre public n’a pas fourni d’identité pour ce SIREN. Complétez les champs manquants.{% else %}Identité issue du registre public, à confirmer.{% endif %}</p>
         {% else %}
             <div class="flash flash-warning" role="alert"><strong>Importez d’abord votre FEC si la société dispose de comptes.</strong> Le SIREN, la clôture et les données financières seront récupérés automatiquement. Pour une société nouvelle sans comptabilité, vous pouvez poursuivre sans FEC.</div>
             <p><a class="btn btn-primary" href="{{ path('app_outils_fec') }}">Importer un FEC avant la création</a></p>

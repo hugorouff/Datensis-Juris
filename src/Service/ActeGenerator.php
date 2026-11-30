@@ -120,6 +120,7 @@ final class ActeGenerator
             'adresse' => $d->getAdresse(),
             'code_postal' => $d->getCodePostal(),
             'ville' => $d->getVille(),
+            'greffe' => $d->getGreffe(),
             'representant_legal' => $d->getRepresentantLegal(),
             'date_cloture' => $d->getDateCloture()?->format('d/m'),
         ];

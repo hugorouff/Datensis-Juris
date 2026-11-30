@@ -119,6 +119,12 @@ class DossierController extends AbstractController
         if ($fec !== null) {
             $dossier->setSiren($fec['siren']);
             $dossier->setDateCloture(new \DateTimeImmutable($fec['cloture']));
+            $capital = $fec['indicateurs']['capital_101'] ?? null;
+            if (is_int($capital) && $capital > 0) { $dossier->setCapital(number_format($capital / 100, 2, '.', '')); }
+            $identite = $fec['identite_publique'] ?? [];
+            foreach (['raison_sociale'=>'setRaisonSociale','forme_juridique'=>'setFormeJuridique','adresse'=>'setAdresse','code_postal'=>'setCodePostal','ville'=>'setVille','representant_legal'=>'setRepresentantLegal'] as $champ=>$setter) {
+                if (!empty($identite[$champ])) { $dossier->$setter($identite[$champ]); }
+            }
         }
         // Le formulaire métier conserve ses contrôles et les autorisations existantes.
         $form = $this->createForm(DossierType::class, $dossier, ['gerer_acces' => $this->isGranted('ADMIN_JURIDIQUE'), 'action'=>$this->generateUrl('app_dossier_new', $token !== '' ? ['fec'=>$token] : [])]);

@@ -96,6 +96,7 @@ class MissionController extends AbstractController
                 $mission->setReponses(\App\Service\FecQuestionnaire::proposer($fec->getDonnees(),QuestionnaireCatalogue::champs($modele)));
                 $this->addFlash('warning','Montants FEC préremplis : contrôlez-les sur les comptes annuels avant de générer ou signer les actes.');
             }
+            $mission->setReponses(\App\Service\DossierQuestionnaire::proposer($dossier, QuestionnaireCatalogue::champs($modele), $mission->getReponses()));
             $this->em->persist($mission);
             $this->chronologie->log($mission, 'Mission créée : '.$modele->getNom());
 
@@ -160,7 +161,7 @@ class MissionController extends AbstractController
         $estSci = $mission->getModele()?->getCode() === QuestionnaireSci::CODE;
         $parcours = ParcoursAnnuel::actif($mission->getModele());
         $etapes = ParcoursAnnuel::etapes($mission->getModele());
-        $initiales = $parcours ? ParcoursAnnuel::preRemplir($mission) : $mission->getReponses();
+        $initiales = \App\Service\DossierQuestionnaire::proposer($mission->getDossier(), $champs, $parcours ? ParcoursAnnuel::preRemplir($mission) : $mission->getReponses());
         $initiales = (new \App\Service\PreferencesCabinet($this->em))->appliquerQuestionnaire($initiales);
         $analyse = $parcours ? AffectationResultat::analyser($initiales) : null;
         $erreursSci = [];
